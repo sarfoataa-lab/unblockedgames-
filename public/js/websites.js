@@ -1,19 +1,22 @@
 /**
- * Akwasi Unblocked Games - Websites & Games Catalog Module
- * Official brand links with local SVG assets and safe opening handlers.
+ * Akwasi Unblocked Games - Quick Access Cards & Web Catalog Module
+ * Displays the 8 Quick Access cards:
+ * YouTube, TikTok, Snapchat, Discord, Roblox, Google, Gaming, UNBLOCKER.
+ * Premium translucent dark glass styling, recognizable logos, blue glowing buttons.
  */
 
-export const WEBSITES_LIST = [
+export const QUICK_ACCESS_LIST = [
   {
     id: 'youtube',
     name: 'YouTube',
-    category: 'social',
+    category: 'media',
     url: 'https://www.youtube.com',
-    description: 'Watch millions of gaming videos, live streams, game trailers, and tutorials.',
+    description: 'Watch millions of gaming videos, live streams, game trailers, and walkthroughs.',
     logo: './assets/logos/youtube.svg',
+    buttonLabel: 'Open YouTube',
+    type: 'external',
     badge: 'VIDEO & MUSIC',
-    badgeColor: '#EF4444',
-    rating: '4.9'
+    accentColor: '#EF4444'
   },
   {
     id: 'tiktok',
@@ -22,9 +25,10 @@ export const WEBSITES_LIST = [
     url: 'https://www.tiktok.com',
     description: 'Trending short-form video clips, viral gaming edits, and creator content.',
     logo: './assets/logos/tiktok.svg',
+    buttonLabel: 'Open TikTok',
+    type: 'external',
     badge: 'VIRAL HUB',
-    badgeColor: '#00F2FE',
-    rating: '4.8'
+    accentColor: '#00F2FE'
   },
   {
     id: 'snapchat',
@@ -33,9 +37,10 @@ export const WEBSITES_LIST = [
     url: 'https://web.snapchat.com',
     description: 'Connect with friends, chat, view stories, and share gaming highlights on Web.',
     logo: './assets/logos/snapchat.svg',
+    buttonLabel: 'Open Snapchat',
+    type: 'external',
     badge: 'COMMUNITY',
-    badgeColor: '#EAB308',
-    rating: '4.7'
+    accentColor: '#EAB308'
   },
   {
     id: 'discord',
@@ -44,9 +49,10 @@ export const WEBSITES_LIST = [
     url: 'https://discord.com',
     description: 'Chat, hang out, and voice call with teammates and gaming communities.',
     logo: './assets/logos/discord.svg',
+    buttonLabel: 'Open Discord',
+    type: 'external',
     badge: 'VOICE & CHAT',
-    badgeColor: '#6366F1',
-    rating: '4.9'
+    accentColor: '#6366F1'
   },
   {
     id: 'roblox',
@@ -55,9 +61,10 @@ export const WEBSITES_LIST = [
     url: 'https://www.roblox.com',
     description: 'Explore millions of immersive 3D user-created experiences and multiplayer games.',
     logo: './assets/logos/roblox.svg',
+    buttonLabel: 'Open Roblox',
+    type: 'external',
     badge: 'ONLINE WORLDS',
-    badgeColor: '#38BDF8',
-    rating: '4.9'
+    accentColor: '#38BDF8'
   },
   {
     id: 'google',
@@ -66,163 +73,147 @@ export const WEBSITES_LIST = [
     url: 'https://www.google.com',
     description: 'Fast, secure web search to explore websites, game wikis, articles, and answers.',
     logo: './assets/logos/google.svg',
-    badge: 'SEARCH ENGINE',
-    badgeColor: '#10B981',
-    rating: '5.0'
+    buttonLabel: 'Open Google',
+    type: 'external',
+    badge: 'WEB SEARCH',
+    accentColor: '#10B981'
   },
   {
-    id: 'retro-bowl',
-    name: 'Retro Bowl',
-    category: 'games',
-    url: 'https://retrobowl.me',
-    description: 'The smash-hit 8-bit retro football simulator. Manage your roster and win the ring!',
-    logo: './assets/logos/footballbros.svg',
-    badge: 'SPORTS HIT',
-    badgeColor: '#F97316',
-    rating: '4.9'
+    id: 'gaming',
+    name: 'Gaming',
+    category: 'gaming',
+    url: '#gaming-section',
+    description: 'Direct access to top online games: Poki, Soccer Bros, Football Bros, and more.',
+    logo: './assets/logos/gaming.svg',
+    buttonLabel: 'Explore Gaming',
+    type: 'scroll',
+    badge: 'FEATURED HITS',
+    accentColor: '#06B6D4'
   },
   {
-    id: 'subway-surfers',
-    name: 'Subway Surfers',
-    category: 'games',
-    url: 'https://poki.com/en/g/subway-surfers',
-    description: 'Dodge trains, escape the grumpy inspector, and surf through world cities.',
-    logo: './assets/logos/poki.svg',
-    badge: 'ENDLESS RUNNER',
-    badgeColor: '#00D2B4',
-    rating: '4.9'
-  },
-  {
-    id: '1v1-lol',
-    name: '1v1.LOL',
-    category: 'games',
-    url: 'https://1v1.lol',
-    description: 'Competitive 3D third-person building and shooting battle royale simulator.',
-    logo: './assets/logos/2v2io.svg',
-    badge: 'BATTLE ROYALE',
-    badgeColor: '#818CF8',
-    rating: '4.8'
-  },
-  {
-    id: 'slope',
-    name: 'Slope Game',
-    category: 'games',
-    url: 'https://slopegame.online',
-    description: 'High-speed neon rolling ball downhill survival game with endless velocity.',
-    logo: './assets/logos/ozgames.svg',
-    badge: '3D VELOCITY',
-    badgeColor: '#34D399',
-    rating: '4.8'
-  },
-  {
-    id: 'basket-bros',
-    name: 'Basket Bros',
-    category: 'games',
-    url: 'https://basketbros.io',
-    description: 'High flying slam dunks, alley-oops, and comical 1v1 arcade basketball.',
-    logo: './assets/logos/soccerbros.svg',
-    badge: 'BROS ARCADE',
-    badgeColor: '#F59E0B',
-    rating: '4.8'
-  },
-  {
-    id: 'smash-karts',
-    name: 'Smash Karts',
-    category: 'games',
-    url: 'https://smashkarts.io',
-    description: 'Multiplayer 3D kart battle arena. Pick up rockets, bombs, and smash your rivals!',
-    logo: './assets/logos/wrestlebros.svg',
-    badge: 'KART BATTLE',
-    badgeColor: '#EC4899',
-    rating: '4.8'
+    id: 'unblocker',
+    name: 'UNBLOCKER',
+    category: 'portal',
+    url: '#hero-search',
+    description: 'Fast web search & direct website address portal. Enter any URL to browse openly.',
+    logo: './assets/logos/unblocker.svg',
+    buttonLabel: 'Launch Portal',
+    type: 'portal',
+    badge: 'FAST PORTAL',
+    accentColor: '#A855F7'
   }
 ];
 
-export function getWebsites() {
-  return WEBSITES_LIST;
+export function getQuickAccessItems() {
+  return QUICK_ACCESS_LIST;
 }
 
-export function openWebsite(url) {
-  if (typeof window === 'undefined') return;
-  try {
-    const newTab = window.open(url, '_blank', 'noopener,noreferrer');
-    if (!newTab) {
-      window.location.href = url;
-    }
-  } catch (err) {
-    console.warn('Direct navigation fallback:', err);
-    window.location.href = url;
-  }
-}
-
-export function renderWebsites(items) {
-  const list = items || WEBSITES_LIST;
-  const container = document.querySelector('#websites-grid');
+export function renderQuickAccess(items) {
+  const list = items || QUICK_ACCESS_LIST;
+  const container = document.querySelector('#quick-access-grid');
   if (!container) return;
 
   if (list.length === 0) {
     container.innerHTML = `
       <div class="empty-state-box">
-        <p class="empty-state-title">No matching links found</p>
-        <p class="empty-state-desc">Try clearing your search or choosing another category</p>
+        <p class="empty-state-title">No matching quick access cards</p>
+        <p class="empty-state-desc">Try clearing your search or typing a different website name</p>
       </div>
     `;
     return;
   }
 
   container.innerHTML = list.map(item => `
-    <div class="web-card galaxy-glass" data-id="${item.id}" data-category="${item.category}">
-      <div class="card-glow"></div>
-      <div class="web-card-top">
-        <div class="web-logo-wrap">
+    <div class="glass-card quick-card" data-id="${item.id}" data-category="${item.category}">
+      <div class="card-glow" style="background: radial-gradient(circle at top right, ${item.accentColor}20, transparent 70%);"></div>
+      
+      <div class="card-header-row">
+        <div class="card-logo-wrap" style="border-color: ${item.accentColor}40; background: ${item.accentColor}15;">
           <img
             src="${item.logo}"
             alt="${item.name} logo"
-            class="web-logo-img"
+            class="card-logo-img"
             loading="lazy"
             onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='flex';"
           />
-          <div class="web-logo-fallback" style="display:none; background-color: ${item.badgeColor}22; color: ${item.badgeColor};">
+          <div class="card-logo-fallback" style="display:none; color: ${item.accentColor};">
             ${item.name.substring(0, 2).toUpperCase()}
           </div>
         </div>
-        <div class="web-meta">
-          <span class="web-badge" style="border-color: ${item.badgeColor}40; color: ${item.badgeColor}; background: ${item.badgeColor}15;">
-            ${item.badge}
-          </span>
-          <span class="web-rating">★ ${item.rating}</span>
-        </div>
-      </div>
-      
-      <div class="web-info">
-        <h3 class="web-name">${item.name}</h3>
-        <p class="web-desc">${item.description}</p>
+
+        <span class="card-badge" style="border-color: ${item.accentColor}50; color: ${item.accentColor}; background: ${item.accentColor}18;">
+          ${item.badge}
+        </span>
       </div>
 
-      <div class="web-card-bottom">
-        <a
-          href="${item.url}"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="launch-btn"
-          data-url="${item.url}"
-          title="Open ${item.name} in a new tab"
-        >
-          <span>OPEN ${item.name.toUpperCase()}</span>
-          <svg class="icon-external" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-            <polyline points="15 3 21 3 21 9"></polyline>
-            <line x1="10" y1="14" x2="21" y2="3"></line>
-          </svg>
-        </a>
+      <div class="card-body">
+        <h3 class="card-title">${item.name}</h3>
+        <p class="card-desc">${item.description}</p>
+      </div>
+
+      <div class="card-footer">
+        ${item.type === 'external' ? `
+          <a
+            href="${item.url}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="action-btn glow-blue-btn"
+            title="Open ${item.name} in a new tab"
+          >
+            <span>${item.buttonLabel}</span>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+        ` : `
+          <button
+            type="button"
+            class="action-btn glow-blue-btn quick-action-trigger"
+            data-target="${item.url}"
+            data-action="${item.type}"
+            title="${item.buttonLabel}"
+          >
+            <span>${item.buttonLabel}</span>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        `}
       </div>
     </div>
   `).join('');
+
+  // Attach click listeners for scroll and portal actions
+  const triggers = container.querySelectorAll('.quick-action-trigger');
+  triggers.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const action = btn.getAttribute('data-action');
+      const target = btn.getAttribute('data-target');
+
+      if (action === 'scroll' && target) {
+        const el = document.querySelector(target);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      } else if (action === 'portal') {
+        const searchInput = document.querySelector('#search-input');
+        if (searchInput) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          setTimeout(() => {
+            searchInput.focus();
+            searchInput.classList.add('pulse-focus');
+            setTimeout(() => searchInput.classList.remove('pulse-focus'), 1200);
+          }, 400);
+        }
+      }
+    });
+  });
 }
 
 export function initWebsites() {
   try {
-    renderWebsites();
+    renderQuickAccess();
   } catch (err) {
     console.error('Error in initWebsites:', err);
   }

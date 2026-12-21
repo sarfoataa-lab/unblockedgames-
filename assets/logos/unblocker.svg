@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <defs>
+    <linearGradient id="portalGrad" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#06B6D4" />
+      <stop offset="50%" stop-color="#8B5CF6" />
+      <stop offset="100%" stop-color="#EC4899" />
+    </linearGradient>
+    <radialGradient id="portalCore" cx="24" cy="24" r="14" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.9" />
+      <stop offset="70%" stop-color="#8B5CF6" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#030712" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <!-- Outer glowing portal ring -->
+  <circle cx="24" cy="24" r="18" stroke="url(#portalGrad)" stroke-width="2.5" stroke-dasharray="7 3"/>
+  <circle cx="24" cy="24" r="14" fill="url(#portalCore)"/>
+  <!-- Holographic Orbital Grid -->
+  <ellipse cx="24" cy="24" rx="17" ry="7" stroke="#38BDF8" stroke-width="1.8" transform="rotate(-25 24 24)" stroke-opacity="0.85"/>
+  <ellipse cx="24" cy="24" rx="17" ry="7" stroke="#C084FC" stroke-width="1.8" transform="rotate(45 24 24)" stroke-opacity="0.85"/>
+  <!-- Central energy spark -->
+  <circle cx="24" cy="24" r="3" fill="#FFFFFF"/>
+  <path d="M24 16v16M16 24h16" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.75"/>
+</svg>

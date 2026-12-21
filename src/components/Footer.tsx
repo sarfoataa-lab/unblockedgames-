@@ -1,23 +1,35 @@
 import React, { useState } from 'react';
-import { ModalType } from '../types';
-import { Gamepad2, X, Send, ShieldCheck, FileText, Mail, Info, Heart } from 'lucide-react';
+import { ModalType, NavView } from '../types';
+import { KwasiLogo } from './KwasiLogo';
+import { useNetwork } from '../context/NetworkContext';
+import {
+  X,
+  Send,
+  ShieldCheck,
+  FileText,
+  Mail,
+  Info,
+} from 'lucide-react';
 import { sound } from '../utils/audio';
 
 interface FooterProps {
+  onNavigate: (view: NavView) => void;
   onOpenModal: (type: ModalType) => void;
   activeModal: ModalType;
   onCloseModal: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
+  onNavigate,
   onOpenModal,
   activeModal,
-  onCloseModal
+  onCloseModal,
 }) => {
   const [contactName, setContactName] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [contactMessage, setContactMessage] = useState('');
   const [contactSubmitted, setContactSubmitted] = useState(false);
+  const { openDashboard } = useNetwork();
 
   const handleContactSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,225 +41,301 @@ export const Footer: React.FC<FooterProps> = ({
       setContactMessage('');
       setContactSubmitted(false);
       onCloseModal();
-    }, 2000);
+    }, 1800);
   };
 
   return (
-    <footer className="mt-16 border-t border-indigo-500/20 bg-[#050817]/90 backdrop-blur-md text-slate-400 relative z-10">
+    <footer className="mt-auto border-t border-[#E6DDD0] bg-[#F3ECE1] text-[#6B6258]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-          {/* Brand & Description */}
-          <div className="flex flex-col items-center md:items-start text-center md:text-left">
-            <div className="flex items-center gap-2.5 mb-1.5">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold shadow-[0_0_12px_rgba(6,182,212,0.4)]">
-                <Gamepad2 className="w-5 h-5 text-white" />
-              </div>
-              <span className="font-gaming text-base font-bold text-white tracking-wide">
-                Akwasi Unblocked Games
-              </span>
-            </div>
-            <p className="text-xs text-slate-400 max-w-sm font-sans">
-              Lightweight, fast-loading, zero-distraction HTML5 gaming portal. Play anywhere, anytime.
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-[#E6DDD0]">
+          <div className="md:col-span-5 space-y-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                onNavigate('home');
+              }}
+              aria-label="Kwasi home"
+              className="inline-flex cursor-pointer"
+            >
+              <KwasiLogo size="sm" />
+            </button>
+            <p className="text-sm text-[#6B6258] max-w-sm leading-relaxed">
+              A warm, fast browser-based entertainment platform with universal search, customizable shortcuts, and instant-play HTML5 games.
             </p>
           </div>
 
-          {/* Links: About, Contact, Privacy, Terms */}
-          <div className="flex flex-wrap justify-center gap-6 text-xs font-gaming font-semibold">
-            <button
-              type="button"
-              onClick={() => { sound.playClick(); onOpenModal('about'); }}
-              className="hover:text-cyan-400 transition-all duration-200 hover:scale-105"
-            >
-              About
-            </button>
-            <button
-              type="button"
-              onClick={() => { sound.playClick(); onOpenModal('contact'); }}
-              className="hover:text-cyan-400 transition-all duration-200 hover:scale-105"
-            >
-              Contact
-            </button>
-            <button
-              type="button"
-              onClick={() => { sound.playClick(); onOpenModal('privacy'); }}
-              className="hover:text-cyan-400 transition-all duration-200 hover:scale-105"
-            >
-              Privacy Policy
-            </button>
-            <button
-              type="button"
-              onClick={() => { sound.playClick(); onOpenModal('terms'); }}
-              className="hover:text-cyan-400 transition-all duration-200 hover:scale-105"
-            >
-              Terms of Service
-            </button>
+          <div className="md:col-span-3 space-y-2.5">
+            <h3 className="font-display text-sm font-bold text-[#141210]">
+              Navigate
+            </h3>
+            <ul className="space-y-2 text-sm">
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('home')}
+                  className="hover:text-[#B84A27] transition-colors cursor-pointer"
+                >
+                  Home
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('apps')}
+                  className="hover:text-[#B84A27] transition-colors cursor-pointer"
+                >
+                  Apps &amp; Shortcuts
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('games')}
+                  className="hover:text-[#B84A27] transition-colors cursor-pointer"
+                >
+                  Games
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('history')}
+                  className="hover:text-[#B84A27] transition-colors cursor-pointer"
+                >
+                  History
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('favorites')}
+                  className="hover:text-[#B84A27] transition-colors cursor-pointer"
+                >
+                  Favorites
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <div className="md:col-span-4 space-y-2.5">
+            <h3 className="font-display text-sm font-bold text-[#141210]">
+              Information
+            </h3>
+            <ul className="grid grid-cols-2 gap-2 text-sm">
+              <li>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    onOpenModal('about');
+                  }}
+                  className="hover:text-[#B84A27] transition-colors cursor-pointer"
+                >
+                  About
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    onOpenModal('contact');
+                  }}
+                  className="hover:text-[#B84A27] transition-colors cursor-pointer"
+                >
+                  Contact
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    onOpenModal('privacy');
+                  }}
+                  className="hover:text-[#B84A27] transition-colors cursor-pointer"
+                >
+                  Privacy
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    onOpenModal('terms');
+                  }}
+                  className="hover:text-[#B84A27] transition-colors cursor-pointer"
+                >
+                  Terms
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    openDashboard();
+                  }}
+                  className="hover:text-[#B84A27] transition-colors cursor-pointer"
+                >
+                  Network Dashboard
+                </button>
+              </li>
+            </ul>
           </div>
         </div>
 
-        {/* Copyright & Tagline */}
-        <div className="mt-8 pt-6 border-t border-indigo-500/20 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 gap-3 font-sans">
-          <p>© {new Date().getFullYear()} Akwasi Unblocked Games. All rights reserved.</p>
-          <p className="flex items-center gap-1">
-            Built with <Heart className="w-3.5 h-3.5 text-rose-500 fill-current inline" /> for gamers everywhere
-          </p>
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#6B6258]">
+          <p>© {new Date().getFullYear()} Kwasi. All rights reserved.</p>
+          <p>Shortcuts, history, and favorites are stored locally in your browser.</p>
         </div>
       </div>
 
-      {/* Modal Dialog */}
+      {/* Modals */}
       {activeModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#141210]/45 backdrop-blur-xs"
           onClick={onCloseModal}
         >
           <div
-            className="relative w-full max-w-lg galaxy-glass border border-indigo-500/30 rounded-2xl p-6 shadow-[0_16px_50px_rgba(0,0,0,0.8)] overflow-y-auto max-h-[90vh]"
+            role="dialog"
+            aria-modal="true"
+            className="relative w-full max-w-lg bg-[#FFFDF9] border border-[#E6DDD0] rounded-2xl p-6 shadow-2xl overflow-y-auto max-h-[90vh]"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Close button */}
             <button
               type="button"
               onClick={onCloseModal}
-              className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
-              title="Close modal"
+              aria-label="Close modal"
+              className="absolute top-4 right-4 p-1.5 rounded-lg text-[#6B6258] hover:text-[#141210] hover:bg-[#F3ECE1] transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
-            {/* About Modal */}
             {activeModal === 'about' && (
               <div className="space-y-4">
-                <div className="flex items-center gap-2.5 text-emerald-400">
-                  <Info className="w-6 h-6" />
-                  <h3 className="font-gaming text-xl font-bold text-white">About Akwasi Unblocked Games</h3>
+                <div className="flex items-center gap-2.5 text-[#B84A27]">
+                  <Info className="w-5 h-5" />
+                  <h3 className="font-display text-xl font-bold text-[#141210]">
+                    About Kwasi
+                  </h3>
                 </div>
-                <p className="text-sm text-slate-300 leading-relaxed">
-                  <strong>Akwasi Unblocked Games</strong> was created with a straightforward mission: to provide a clean, fast, and lightweight gaming hub featuring legendary arcade, puzzle, and retro classics directly in your browser.
+                <p className="text-sm text-[#6B6258] leading-relaxed">
+                  <strong>Kwasi</strong> is a browser-based entertainment platform designed to feel calm, fast, and personal. Search across your preferred engines, organize custom website shortcuts, revisit recent sites, and jump into instant-play HTML5 games from one place.
                 </p>
-                <div className="space-y-2 text-xs text-slate-300 bg-slate-950/60 p-4 rounded-xl border border-slate-800">
-                  <h4 className="font-bold text-white uppercase font-gaming text-xs">Our Core Values:</h4>
-                  <ul className="list-disc pl-4 space-y-1 text-slate-400">
-                    <li><strong className="text-slate-200">Zero Bloat:</strong> No intrusive scripts, popups, or external trackers.</li>
-                    <li><strong className="text-slate-200">Instant Loading:</strong> Optimized HTML5 Canvas games that render with high frame rates.</li>
-                    <li><strong className="text-slate-200">Cross-Platform:</strong> Play smoothly on Chromebooks, desktop PCs, laptops, and touch devices.</li>
-                    <li><strong className="text-slate-200">Local Privacy:</strong> All high scores and favorites are saved locally on your browser.</li>
-                  </ul>
+                <div className="bg-[#FBF7F0] border border-[#E6DDD0] rounded-xl p-4 space-y-2 text-sm text-[#2D2926]">
+                  <h4 className="font-display font-bold text-[#141210]">
+                    Honest Browser Navigation
+                  </h4>
+                  <p className="text-xs text-[#6B6258] leading-relaxed">
+                    Kwasi uses standard HTTPS links and direct browser navigation. It optimizes loading speed on networks you are authorized to access and never bypasses GCPS/school firewall controls or simulates a proxy.
+                  </p>
                 </div>
               </div>
             )}
 
-            {/* Contact Modal */}
             {activeModal === 'contact' && (
               <div className="space-y-4">
-                <div className="flex items-center gap-2.5 text-cyan-400">
-                  <Mail className="w-6 h-6" />
-                  <h3 className="font-gaming text-xl font-bold text-white">Contact & Feedback</h3>
+                <div className="flex items-center gap-2.5 text-[#B84A27]">
+                  <Mail className="w-5 h-5" />
+                  <h3 className="font-display text-xl font-bold text-[#141210]">
+                    Contact &amp; Feedback
+                  </h3>
                 </div>
-                <p className="text-xs text-slate-400">
-                  Have game suggestions or feedback? Send us a message below!
+                <p className="text-sm text-[#6B6258]">
+                  Share a shortcut suggestion, game idea, or feedback note.
                 </p>
 
                 {contactSubmitted ? (
-                  <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/40 text-emerald-400 text-center text-sm font-semibold font-gaming">
-                    ✓ Message received! Thank you for reaching out to Akwasi Unblocked Games.
+                  <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-center text-sm font-semibold">
+                    Thanks for your feedback! Your note has been recorded locally.
                   </div>
                 ) : (
                   <form onSubmit={handleContactSubmit} className="space-y-3">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1">Your Name</label>
+                      <label className="block text-xs font-semibold text-[#2D2926] mb-1">
+                        Your Name
+                      </label>
                       <input
                         type="text"
                         required
                         value={contactName}
                         onChange={(e) => setContactName(e.target.value)}
-                        placeholder="Gamer tag or name"
-                        className="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-hidden focus:border-cyan-500"
+                        placeholder="Your name"
+                        className="w-full px-3.5 py-2.5 bg-[#FBF7F0] border border-[#D4C7B4] rounded-xl text-sm text-[#141210] placeholder-[#8E8479] focus:outline-hidden focus:border-[#B84A27]"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1">Email Address</label>
+                      <label className="block text-xs font-semibold text-[#2D2926] mb-1">
+                        Email Address
+                      </label>
                       <input
                         type="email"
                         required
                         value={contactEmail}
                         onChange={(e) => setContactEmail(e.target.value)}
                         placeholder="name@example.com"
-                        className="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-hidden focus:border-cyan-500"
+                        className="w-full px-3.5 py-2.5 bg-[#FBF7F0] border border-[#D4C7B4] rounded-xl text-sm text-[#141210] placeholder-[#8E8479] focus:outline-hidden focus:border-[#B84A27]"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1">Message / Suggestion</label>
+                      <label className="block text-xs font-semibold text-[#2D2926] mb-1">
+                        Message
+                      </label>
                       <textarea
                         required
                         rows={3}
                         value={contactMessage}
                         onChange={(e) => setContactMessage(e.target.value)}
-                        placeholder="What game should we add next or report an issue..."
-                        className="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-hidden focus:border-cyan-500 resize-none"
+                        placeholder="What should we improve or add next?"
+                        className="w-full px-3.5 py-2.5 bg-[#FBF7F0] border border-[#D4C7B4] rounded-xl text-sm text-[#141210] placeholder-[#8E8479] focus:outline-hidden focus:border-[#B84A27] resize-none"
                       />
                     </div>
                     <button
                       type="submit"
-                      className="w-full py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-gaming font-bold text-xs rounded-xl shadow-md hover:from-cyan-400 hover:to-blue-500 flex items-center justify-center gap-2 transition-all"
+                      className="w-full py-2.5 bg-[#B84A27] hover:bg-[#9A3B1D] text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer"
                     >
                       <Send className="w-4 h-4" />
-                      SEND MESSAGE
+                      <span>Send Message</span>
                     </button>
                   </form>
                 )}
               </div>
             )}
 
-            {/* Privacy Modal */}
             {activeModal === 'privacy' && (
-              <div className="space-y-4">
-                <div className="flex items-center gap-2.5 text-emerald-400">
-                  <ShieldCheck className="w-6 h-6" />
-                  <h3 className="font-gaming text-xl font-bold text-white">Privacy Policy</h3>
+              <div className="space-y-3 text-sm text-[#6B6258] leading-relaxed">
+                <div className="flex items-center gap-2.5 text-emerald-700 mb-1">
+                  <ShieldCheck className="w-5 h-5" />
+                  <h3 className="font-display text-xl font-bold text-[#141210]">
+                    Privacy Policy
+                  </h3>
                 </div>
-                <div className="space-y-3 text-xs text-slate-300 leading-relaxed">
-                  <p>
-                    Akwasi Unblocked Games is committed to protecting user privacy. We believe web gaming should be private, fun, and transparent.
-                  </p>
-                  <h4 className="font-bold text-white text-sm">1. Data Storage</h4>
-                  <p>
-                    All personal gameplay data — such as high scores, personal favorites, and audio preferences — is stored strictly on your local browser using standard HTML5 <code>localStorage</code>. No personal profile data is uploaded to remote database servers.
-                  </p>
-                  <h4 className="font-bold text-white text-sm">2. No AI Surveillance & No Trackers</h4>
-                  <p>
-                    This application does not use artificial intelligence monitoring or third-party behavioral profiling scripts. It runs standalone and lightweight.
-                  </p>
-                  <h4 className="font-bold text-white text-sm">3. Educational & Kid-Friendly</h4>
-                  <p>
-                    We do not collect personal identifiers from children or students. Safe for classroom and leisure use.
-                  </p>
-                </div>
+                <p>
+                  Kwasi saves custom shortcuts, favorites, recently visited websites, Low-Data Mode preferences, and sound settings strictly inside your browser using standard <code>localStorage</code>.
+                </p>
+                <p>
+                  Built-in games run directly on your device without sending personal data to remote servers. External links open third-party websites governed by their own privacy policies.
+                </p>
               </div>
             )}
 
-            {/* Terms Modal */}
             {activeModal === 'terms' && (
-              <div className="space-y-4">
-                <div className="flex items-center gap-2.5 text-amber-400">
-                  <FileText className="w-6 h-6" />
-                  <h3 className="font-gaming text-xl font-bold text-white">Terms of Service</h3>
+              <div className="space-y-3 text-sm text-[#6B6258] leading-relaxed">
+                <div className="flex items-center gap-2.5 text-amber-700 mb-1">
+                  <FileText className="w-5 h-5" />
+                  <h3 className="font-display text-xl font-bold text-[#141210]">
+                    Terms of Service
+                  </h3>
                 </div>
-                <div className="space-y-3 text-xs text-slate-300 leading-relaxed">
-                  <p>
-                    Welcome to Akwasi Unblocked Games. By accessing or playing games on this website, you agree to the following terms:
-                  </p>
-                  <h4 className="font-bold text-white text-sm">1. Free Usage</h4>
-                  <p>
-                    All games are provided free of charge for personal, non-commercial entertainment and educational leisure.
-                  </p>
-                  <h4 className="font-bold text-white text-sm">2. Intellectual Property</h4>
-                  <p>
-                    Games featured here are original HTML5 recreations and tribute adaptations designed for open web play. All trademarks and homage titles remain the property of their respective creators.
-                  </p>
-                  <h4 className="font-bold text-white text-sm">3. Disclaimer</h4>
-                  <p>
-                    The service is provided &quot;as is&quot; without warranties of any kind. We strive for 100% uptime and unblocked availability.
-                  </p>
-                </div>
+                <p>
+                  Kwasi is provided free of charge for personal entertainment and everyday browsing convenience. Built-in games are original HTML5 implementations and classic-style tributes.
+                </p>
+                <p>
+                  Third-party websites linked from shortcuts belong to their respective owners and may be unavailable on filtered networks.
+                </p>
               </div>
             )}
           </div>

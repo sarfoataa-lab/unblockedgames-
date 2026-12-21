@@ -1,7 +1,7 @@
 /**
- * Akwasi Unblocked Games - Navigation Bar Module
- * Main menu links: Home, YouTube, TikTok, Snapchat, Discord, Roblox, Google, Gaming, UNBLOCKER.
- * Clean, safe URL navigation and smooth section scrolling.
+ * Akwasi Unblocked Games - Floating Navigation Bar Module
+ * Dark glass floating bar with official brand logos, active blue glow,
+ * smooth scrolling, settings trigger, and responsive mobile drawer.
  */
 
 export const NAV_LINKS = [
@@ -12,36 +12,93 @@ export const NAV_LINKS = [
   { id: 'discord', label: 'Discord', type: 'external', url: 'https://discord.com', logo: './assets/logos/discord.svg' },
   { id: 'roblox', label: 'Roblox', type: 'external', url: 'https://www.roblox.com', logo: './assets/logos/roblox.svg' },
   { id: 'google', label: 'Google', type: 'external', url: 'https://www.google.com', logo: './assets/logos/google.svg' },
-  { id: 'gaming', label: 'Gaming', type: 'scroll', target: '#gaming-section', badge: '6 HITS' },
-  { id: 'unblocker', label: 'UNBLOCKER', type: 'scroll', target: '#unblocker-portal', badge: 'PORTAL' }
+  { id: 'gaming', label: 'Gaming', type: 'scroll', target: '#gaming-section', logo: './assets/logos/gaming.svg' },
+  { id: 'unblocker', label: 'UNBLOCKER', type: 'portal', target: '#hero-search', logo: './assets/logos/unblocker.svg' },
+  { id: 'network', label: 'Network', type: 'network', icon: '📶' },
+  { id: 'settings', label: 'Settings', type: 'settings', icon: '⚙️' }
 ];
 
 export function initNavigation() {
   try {
-    // Top nav bar items click listeners
     const navButtons = document.querySelectorAll('[data-nav-id]');
+    
+    function setActiveButton(activeId) {
+      navButtons.forEach(btn => {
+        if (btn.getAttribute('data-nav-id') === activeId) {
+          btn.classList.add('nav-active');
+        } else {
+          btn.classList.remove('nav-active');
+        }
+      });
+    }
+
+    // Default active item: Home
+    setActiveButton('home');
+
     navButtons.forEach(btn => {
       btn.addEventListener('click', (e) => {
         const navId = btn.getAttribute('data-nav-id');
         const item = NAV_LINKS.find(l => l.id === navId);
         if (!item) return;
 
+        if (item.type === 'settings') {
+          e.preventDefault();
+          const panel = document.querySelector('#settings-panel');
+          const backdrop = document.querySelector('#settings-backdrop');
+          if (panel) {
+            panel.style.display = 'flex';
+            void panel.offsetWidth;
+            panel.classList.add('active');
+            panel.setAttribute('aria-hidden', 'false');
+          }
+          if (backdrop) {
+            backdrop.style.display = 'block';
+            void backdrop.offsetWidth;
+            backdrop.classList.add('active');
+          }
+          document.body.style.overflow = 'hidden';
+          return;
+        }
+
+        if (item.type === 'network') {
+          e.preventDefault();
+          const panel = document.querySelector('#network-panel');
+          const backdrop = document.querySelector('#network-backdrop');
+          if (panel) {
+            panel.style.display = 'flex';
+            void panel.offsetWidth;
+            panel.classList.add('active');
+            panel.setAttribute('aria-hidden', 'false');
+          }
+          if (backdrop) {
+            backdrop.style.display = 'block';
+            void backdrop.offsetWidth;
+            backdrop.classList.add('active');
+          }
+          document.body.style.overflow = 'hidden';
+          return;
+        }
+
+        setActiveButton(navId);
+
         if (item.type === 'scroll' && item.target) {
           e.preventDefault();
           const targetEl = document.querySelector(item.target);
           if (targetEl) {
             targetEl.scrollIntoView({ behavior: 'smooth' });
-            
-            // If it's the UNBLOCKER portal, highlight or focus input
-            if (item.id === 'unblocker') {
-              const portalInput = document.querySelector('#portal-url-input');
-              if (portalInput && portalInput.focus) {
-                setTimeout(() => portalInput.focus(), 400);
-              }
-            }
+          }
+        } else if (item.type === 'portal') {
+          e.preventDefault();
+          const searchInput = document.querySelector('#search-input');
+          if (searchInput) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            setTimeout(() => {
+              searchInput.focus();
+              searchInput.classList.add('pulse-focus');
+              setTimeout(() => searchInput.classList.remove('pulse-focus'), 1200);
+            }, 400);
           }
         } else if (item.type === 'external' && item.url) {
-          // Open normal external website in a new tab
           window.open(item.url, '_blank', 'noopener,noreferrer');
         }
       });
@@ -55,8 +112,7 @@ export function initNavigation() {
         mobileMenuDrawer.classList.toggle('open');
       });
 
-      // Close mobile drawer when any link clicked
-      const drawerLinks = mobileMenuDrawer.querySelectorAll('a, button');
+      const drawerLinks = mobileMenuDrawer.querySelectorAll('button');
       drawerLinks.forEach(link => {
         link.addEventListener('click', () => {
           mobileMenuDrawer.classList.remove('open');
@@ -64,27 +120,25 @@ export function initNavigation() {
       });
     }
 
-    // Initialize UNBLOCKER web search / web portal form
-    const portalForm = document.querySelector('#unblocker-portal-form');
-    const portalInput = document.querySelector('#portal-url-input');
-    if (portalForm && portalInput) {
-      portalForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const value = portalInput.value ? portalInput.value.trim() : '';
-        if (!value) return;
-
-        let targetUrl = value;
-        if (/^(https?:\/\/|[a-z0-9-]+\.[a-z]{2,})/i.test(targetUrl)) {
-          if (!/^https?:\/\//i.test(targetUrl)) {
-            targetUrl = `https://${targetUrl}`;
+    // Window scroll spy to dynamically update active nav button
+    let scrollTimeout = null;
+    window.addEventListener('scroll', () => {
+      if (scrollTimeout) return;
+      scrollTimeout = setTimeout(() => {
+        scrollTimeout = null;
+        const gamingEl = document.querySelector('#gaming-section');
+        if (gamingEl) {
+          const rect = gamingEl.getBoundingClientRect();
+          if (rect.top <= 200 && rect.bottom >= 150) {
+            setActiveButton('gaming');
+            return;
           }
-        } else {
-          targetUrl = `https://www.google.com/search?q=${encodeURIComponent(targetUrl)}`;
         }
-
-        window.open(targetUrl, '_blank', 'noopener,noreferrer');
-      });
-    }
+        if (window.scrollY < 300) {
+          setActiveButton('home');
+        }
+      }, 100);
+    }, { passive: true });
 
   } catch (err) {
     console.error('Error initializing navigation module:', err);

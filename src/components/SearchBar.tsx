@@ -4,33 +4,31 @@ import { Search, X } from 'lucide-react';
 interface SearchBarProps {
   value: string;
   onChange: (value: string) => void;
-  resultCount: number;
+  resultCount?: number;
+  placeholder?: string;
 }
 
 export const SearchBar: React.FC<SearchBarProps> = ({
   value,
   onChange,
-  resultCount
+  resultCount,
+  placeholder = 'Search games by title, category, or tag...',
 }) => {
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   return (
-    <div className="relative w-full max-w-2xl mx-auto">
+    <div className="relative w-full">
       <div className="relative flex items-center">
-        <div className="absolute left-4 pointer-events-none text-slate-400">
-          <Search className="w-5 h-5 text-cyan-400" />
-        </div>
-
+        <Search className="w-4 h-4 text-[#8E8479] absolute left-3.5 pointer-events-none" />
         <input
           ref={inputRef}
-          type="text"
+          type="search"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="Search games by name, genre, or keyword (e.g. Snake, Space, 2048)..."
-          className="w-full pl-12 pr-24 py-3.5 galaxy-glass rounded-2xl text-slate-100 placeholder-slate-400 text-sm focus:outline-hidden focus:border-cyan-400 focus:shadow-[0_0_20px_rgba(6,182,212,0.3)] transition-all font-sans"
+          placeholder={placeholder}
+          className="w-full pl-10 pr-24 py-2.5 bg-[#FFFDF9] border border-[#D4C7B4] focus:border-[#B84A27] rounded-xl text-sm text-[#141210] placeholder-[#8E8479] transition-colors focus:outline-hidden shadow-2xs"
         />
-
-        <div className="absolute right-3.5 flex items-center gap-2">
+        <div className="absolute right-2.5 flex items-center gap-1.5">
           {value && (
             <button
               type="button"
@@ -38,16 +36,17 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                 onChange('');
                 inputRef.current?.focus();
               }}
-              className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
-              title="Clear search"
+              aria-label="Clear search"
+              className="p-1 rounded-lg text-[#6B6258] hover:text-[#141210] hover:bg-[#F3ECE1] transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           )}
-
-          <div className="hidden sm:block text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">
-            {resultCount} {resultCount === 1 ? 'game' : 'games'}
-          </div>
+          {typeof resultCount === 'number' && (
+            <span className="hidden sm:inline text-xs font-medium text-[#6B6258] tabular-nums pr-1">
+              {resultCount} {resultCount === 1 ? 'game' : 'games'}
+            </span>
+          )}
         </div>
       </div>
     </div>

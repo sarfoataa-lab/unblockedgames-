@@ -9,8 +9,9 @@ import {
   Sparkles,
   Trophy,
   Activity,
-  Shield
+  Shield,
 } from 'lucide-react';
+import { sound } from '../utils/audio';
 
 interface CategoryBarProps {
   selectedCategory: GameCategory;
@@ -18,58 +19,72 @@ interface CategoryBarProps {
   gameCounts: Record<GameCategory, number>;
 }
 
+const getCategoryIcon = (iconName: string, className = 'w-4 h-4') => {
+  switch (iconName) {
+    case 'Flame':
+      return <Flame className={className} />;
+    case 'Zap':
+      return <Zap className={className} />;
+    case 'Brain':
+      return <Brain className={className} />;
+    case 'Sparkles':
+      return <Sparkles className={className} />;
+    case 'Trophy':
+      return <Trophy className={className} />;
+    case 'Activity':
+      return <Activity className={className} />;
+    case 'Shield':
+      return <Shield className={className} />;
+    default:
+      return <Gamepad2 className={className} />;
+  }
+};
+
+export { getCategoryIcon };
+
 export const CategoryBar: React.FC<CategoryBarProps> = ({
   selectedCategory,
   onSelectCategory,
-  gameCounts
+  gameCounts,
 }) => {
-  const getIcon = (iconName: string) => {
-    switch (iconName) {
-      case 'Gamepad2': return <Gamepad2 className="w-4 h-4" />;
-      case 'Flame': return <Flame className="w-4 h-4 text-orange-400" />;
-      case 'Zap': return <Zap className="w-4 h-4 text-yellow-400" />;
-      case 'Brain': return <Brain className="w-4 h-4 text-pink-400" />;
-      case 'Sparkles': return <Sparkles className="w-4 h-4 text-emerald-400" />;
-      case 'Trophy': return <Trophy className="w-4 h-4 text-amber-400" />;
-      case 'Activity': return <Activity className="w-4 h-4 text-cyan-400" />;
-      case 'Shield': return <Shield className="w-4 h-4 text-purple-400" />;
-      default: return <Gamepad2 className="w-4 h-4" />;
-    }
-  };
-
   return (
-    <div className="w-full overflow-x-auto no-scrollbar py-2">
-      <div className="flex items-center gap-2 min-w-max pb-1">
-        {CATEGORIES.map(cat => {
-          const isActive = selectedCategory === cat.id;
-          const count = gameCounts[cat.id] || 0;
+    <div
+      className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"
+      role="tablist"
+      aria-label="Filter games by category"
+    >
+      {CATEGORIES.map((cat) => {
+        const isSelected = selectedCategory === cat.id;
+        const count = gameCounts[cat.id] ?? 0;
 
-          return (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => onSelectCategory(cat.id)}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-gaming font-semibold transition-all duration-200 border whitespace-nowrap hover:scale-105 active:scale-95 ${
-                isActive
-                  ? 'bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white border-cyan-400/70 font-bold shadow-[0_0_20px_rgba(6,182,212,0.45)]'
-                  : 'bg-white/[0.04] backdrop-blur-md text-slate-300 hover:text-white border-indigo-500/20 hover:border-cyan-400/40 hover:bg-white/[0.08] hover:shadow-[0_0_12px_rgba(6,182,212,0.2)]'
+        return (
+          <button
+            key={cat.id}
+            type="button"
+            role="tab"
+            aria-selected={isSelected}
+            onClick={() => {
+              sound.playClick();
+              onSelectCategory(cat.id);
+            }}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              isSelected
+                ? 'bg-[#141210] text-[#FBF7F0] shadow-xs'
+                : 'bg-[#FFFDF9] text-[#2D2926] border border-[#E6DDD0] hover:bg-[#F7E8E1]/60'
+            }`}
+          >
+            {getCategoryIcon(cat.iconName, 'w-4 h-4')}
+            <span>{cat.name}</span>
+            <span
+              className={`text-xs tabular-nums ${
+                isSelected ? 'text-[#D4C7B4]' : 'text-[#8E8479]'
               }`}
             >
-              <span className={isActive ? 'text-slate-950' : ''}>
-                {getIcon(cat.iconName)}
-              </span>
-              <span>{cat.name}</span>
-              <span
-                className={`text-[11px] px-1.5 py-0.2 rounded-full font-mono ${
-                  isActive ? 'bg-slate-950/20 text-slate-950 font-bold' : 'bg-slate-800 text-slate-400'
-                }`}
-              >
-                {count}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+              {count}
+            </span>
+          </button>
+        );
+      })}
     </div>
   );
 };

@@ -1,327 +1,296 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { useNetwork } from '../context/NetworkContext';
 
 interface GameThumbnailProps {
+  thumbnailUrl?: string;
   iconType: string;
   accentColor: string;
   title: string;
   className?: string;
+  priority?: boolean;
 }
 
 export const GameThumbnail: React.FC<GameThumbnailProps> = ({
+  thumbnailUrl,
   iconType,
   accentColor,
   title,
-  className = 'w-full h-full'
+  className = '',
+  priority = false,
 }) => {
-  switch (iconType) {
-    case 'rocket': // Galaxy Defender
-      return (
-        <div className={`relative flex items-center justify-center bg-gradient-to-b from-[#0a1128] via-[#0f172a] to-[#040814] overflow-hidden ${className}`}>
-          {/* Starfield */}
-          <div className="absolute inset-0 opacity-40 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-900/30 via-transparent to-transparent" />
-          <div className="absolute top-3 left-6 w-1 h-1 bg-white rounded-full animate-pulse" />
-          <div className="absolute top-12 right-8 w-1.5 h-1.5 bg-cyan-300 rounded-full" />
-          <div className="absolute bottom-6 left-12 w-1 h-1 bg-white rounded-full opacity-60" />
-          <div className="absolute top-20 left-20 w-1 h-1 bg-white rounded-full opacity-80" />
+  const [imgError, setImgError] = useState(false);
+  const { shouldUseCompactMedia, profile } = useNetwork();
 
-          {/* Alien Formation */}
-          <div className="absolute top-4 flex gap-4 opacity-80">
-            <svg width="24" height="20" viewBox="0 0 24 20" fill="#ec4899">
-              <path d="M4 0h16v4H4zM0 4h24v4H0zM0 8h8v4H0zm16 0h8v4H16zm-8 4h8v4H8zm-4 4h4v4H4zm12 0h4v4h-4z" />
-            </svg>
-            <svg width="24" height="20" viewBox="0 0 24 20" fill="#a855f7">
-              <path d="M4 0h16v4H4zM0 4h24v4H0zM0 8h8v4H0zm16 0h8v4H16zm-8 4h8v4H8zm-4 4h4v4H4zm12 0h4v4h-4z" />
-            </svg>
-            <svg width="24" height="20" viewBox="0 0 24 20" fill="#06b6d4">
-              <path d="M4 0h16v4H4zM0 4h24v4H0zM0 8h8v4H0zm16 0h8v4H16zm-8 4h8v4H8zm-4 4h4v4H4zm12 0h4v4h-4z" />
+  if (thumbnailUrl && !imgError && !shouldUseCompactMedia) {
+    return (
+      <div className={`relative w-full h-full overflow-hidden bg-[#EDE5D9] ${className}`}>
+        <img
+          src={thumbnailUrl}
+          alt={title}
+          loading={priority && profile === 'standard' ? 'eager' : 'lazy'}
+          decoding="async"
+          fetchPriority={priority && profile === 'standard' ? 'high' : 'low'}
+          referrerPolicy="no-referrer"
+          onError={() => setImgError(true)}
+          className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+        />
+      </div>
+    );
+  }
+
+  const renderIllustration = () => {
+    switch (iconType) {
+      case 'grid':
+        return (
+          <div className="relative w-full h-full flex items-center justify-center bg-gradient-to-br from-amber-300 via-orange-400 to-rose-400 p-4">
+            <div className="grid grid-cols-3 gap-2 w-36 max-w-[78%] aspect-square bg-white/30 backdrop-blur-xs p-2 rounded-2xl shadow-lg border border-white/40 transition-transform duration-300 group-hover:scale-[1.05]">
+              <div className="rounded-lg bg-amber-100 text-amber-900 font-display font-extrabold text-sm flex items-center justify-center shadow-xs">2</div>
+              <div className="rounded-lg bg-orange-100 text-orange-800 font-display font-extrabold text-sm flex items-center justify-center shadow-xs">4</div>
+              <div className="rounded-lg bg-amber-50/70" />
+              <div className="rounded-lg bg-orange-500 text-white font-display font-extrabold text-sm flex items-center justify-center shadow-xs">16</div>
+              <div className="rounded-lg bg-rose-500 text-white font-display font-extrabold text-sm flex items-center justify-center shadow-xs">64</div>
+              <div className="rounded-lg bg-amber-200 text-amber-900 font-display font-extrabold text-sm flex items-center justify-center shadow-xs">8</div>
+              <div className="rounded-lg bg-amber-50/70" />
+              <div className="rounded-lg bg-yellow-400 text-slate-900 font-display font-extrabold text-xs flex items-center justify-center shadow-xs col-span-2">2048</div>
+            </div>
+          </div>
+        );
+
+      case 'bird':
+        return (
+          <div className="relative w-full h-full flex items-center justify-center bg-gradient-to-b from-sky-400 via-sky-300 to-emerald-200 overflow-hidden">
+            {/* Clouds */}
+            <div className="absolute top-5 left-6 w-14 h-5 rounded-full bg-white/80" />
+            <div className="absolute top-8 right-8 w-20 h-6 rounded-full bg-white/75" />
+            {/* Pipes */}
+            <div className="absolute left-[22%] bottom-0 w-10 h-[38%] bg-emerald-500 rounded-t-md border-2 border-emerald-700/20">
+              <div className="w-12 -ml-1 h-4 bg-emerald-600 rounded-sm" />
+            </div>
+            <div className="absolute right-[20%] top-0 w-10 h-[36%] bg-emerald-500 rounded-b-md border-2 border-emerald-700/20 flex items-end">
+              <div className="w-12 -ml-1 h-4 bg-emerald-600 rounded-sm" />
+            </div>
+            <div className="absolute right-[20%] bottom-0 w-10 h-[28%] bg-emerald-500 rounded-t-md border-2 border-emerald-700/20">
+              <div className="w-12 -ml-1 h-4 bg-emerald-600 rounded-sm" />
+            </div>
+            {/* Flying Hopper */}
+            <svg
+              viewBox="0 0 64 64"
+              className="w-16 h-16 drop-shadow-md transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:-rotate-6"
+              aria-hidden="true"
+            >
+              <ellipse cx="32" cy="34" rx="18" ry="15" fill="#FBBF24" stroke="#B45309" strokeWidth="2.5" />
+              <ellipse cx="26" cy="36" rx="8" ry="6" fill="#FEF3C7" />
+              <circle cx="40" cy="28" r="5" fill="#FFFFFF" stroke="#B45309" strokeWidth="2" />
+              <circle cx="41.5" cy="28" r="2.2" fill="#0F172A" />
+              <path d="M48 33 L59 36 L48 40 Z" fill="#F97316" stroke="#C2410C" strokeWidth="1.5" strokeLinejoin="round" />
             </svg>
           </div>
+        );
 
-          {/* Player Rocket */}
-          <div className="relative z-10 flex flex-col items-center">
-            <svg width="46" height="54" viewBox="0 0 46 54" fill="none">
-              {/* Laser shots */}
-              <rect x="15" y="0" width="3" height="12" rx="1.5" fill="#38bdf8" />
-              <rect x="28" y="0" width="3" height="12" rx="1.5" fill="#38bdf8" />
-              {/* Ship Body */}
-              <polygon points="23,12 36,44 10,44" fill="#0284c7" />
-              <polygon points="23,12 28,44 18,44" fill="#38bdf8" />
-              <polygon points="10,44 2,50 14,46" fill="#0369a1" />
-              <polygon points="36,44 44,50 32,46" fill="#0369a1" />
-              {/* Thruster Flame */}
-              <polygon points="19,46 23,54 27,46" fill="#f97316" />
+      case 'pong':
+        return (
+          <div className="relative w-full h-full flex items-center justify-center bg-gradient-to-br from-teal-500 via-cyan-500 to-blue-600 overflow-hidden">
+            {/* Court center dashed line */}
+            <div className="absolute inset-y-4 left-1/2 -translate-x-1/2 border-l-2 border-dashed border-white/40" />
+            <div className="w-24 h-24 rounded-full border-2 border-white/25" />
+            {/* Score numerals */}
+            <span className="absolute top-3 left-[36%] font-display font-extrabold text-2xl text-white/80 tabular-nums">5</span>
+            <span className="absolute top-3 right-[36%] font-display font-extrabold text-2xl text-white/80 tabular-nums">3</span>
+            {/* Left Paddle */}
+            <div className="absolute left-7 top-[30%] w-3.5 h-16 rounded-full bg-white shadow-lg transition-transform duration-300 group-hover:translate-y-2" />
+            {/* Right Paddle */}
+            <div className="absolute right-7 bottom-[26%] w-3.5 h-16 rounded-full bg-amber-300 shadow-lg transition-transform duration-300 group-hover:-translate-y-2" />
+            {/* Ball + motion trail */}
+            <div className="absolute w-10 h-1.5 rounded-full bg-white/30 -translate-x-5 -translate-y-2 rotate-12" />
+            <div className="w-5 h-5 rounded-full bg-white shadow-lg ring-4 ring-white/25" />
+          </div>
+        );
+
+      case 'asteroid':
+        return (
+          <div className="relative w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 overflow-hidden">
+            <svg viewBox="0 0 240 150" className="w-full h-full" aria-hidden="true">
+              {/* Soft stars */}
+              <circle cx="28" cy="24" r="1.8" fill="#FFFFFF" opacity="0.85" />
+              <circle cx="80" cy="18" r="1.2" fill="#FFFFFF" opacity="0.6" />
+              <circle cx="206" cy="30" r="2" fill="#FFFFFF" opacity="0.8" />
+              <circle cx="190" cy="118" r="1.5" fill="#FFFFFF" opacity="0.7" />
+              <circle cx="44" cy="120" r="1.5" fill="#FFFFFF" opacity="0.65" />
+              {/* Asteroids */}
+              <polygon
+                points="38,52 56,36 82,42 90,64 74,82 48,78"
+                fill="rgba(255,255,255,0.22)"
+                stroke="#FFFFFF"
+                strokeWidth="2.5"
+                strokeLinejoin="round"
+              />
+              <polygon
+                points="158,64 180,46 206,56 212,86 190,104 162,92"
+                fill="rgba(255,255,255,0.18)"
+                stroke="#E0E7FF"
+                strokeWidth="2.5"
+                strokeLinejoin="round"
+              />
+              <polygon
+                points="126,18 140,12 150,24 142,36 124,32"
+                fill="rgba(255,255,255,0.2)"
+                stroke="#FFFFFF"
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+              {/* Laser beam */}
+              <line x1="126" y1="78" x2="160" y2="68" stroke="#67E8F9" strokeWidth="4" strokeLinecap="round" />
+              {/* Ship */}
+              <polygon
+                points="124,78 96,72 104,88 94,104"
+                fill="#FFFFFF"
+                stroke="#312E81"
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
             </svg>
           </div>
-        </div>
-      );
+        );
 
-    case 'snake': // Retro Snake
-      return (
-        <div className={`relative flex items-center justify-center bg-gradient-to-br from-[#061e14] via-[#091510] to-[#040d08] overflow-hidden ${className}`}>
-          {/* Subtle grid */}
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,#10b98115_1px,transparent_1px),linear-gradient(to_bottom,#10b98115_1px,transparent_1px)] bg-[size:16px_16px]" />
-          
-          {/* Apple */}
-          <div className="absolute top-6 right-8 w-5 h-5 rounded-full bg-red-500 shadow-[0_0_12px_#ef4444] flex items-center justify-center">
-            <div className="w-1.5 h-1.5 bg-red-200 rounded-full" />
+      case 'bomb':
+        return (
+          <div className="relative w-full h-full flex items-center justify-center bg-gradient-to-br from-amber-200 via-yellow-300 to-lime-300 overflow-hidden p-4">
+            <div className="grid grid-cols-4 gap-1.5 bg-white/60 backdrop-blur-xs p-2.5 rounded-2xl shadow-md border border-white/80 transition-transform duration-300 group-hover:scale-[1.04]">
+              {[
+                { label: '1', cls: 'bg-white text-blue-600' },
+                { label: '2', cls: 'bg-white text-emerald-600' },
+                { label: '', cls: 'bg-amber-400/90' },
+                { label: '⚑', cls: 'bg-rose-500 text-white' },
+                { label: '1', cls: 'bg-white text-blue-600' },
+                { label: '3', cls: 'bg-white text-rose-600' },
+                { label: '⚑', cls: 'bg-rose-500 text-white' },
+                { label: '2', cls: 'bg-white text-emerald-600' },
+                { label: '', cls: 'bg-slate-50/90' },
+                { label: '2', cls: 'bg-white text-emerald-600' },
+                { label: '1', cls: 'bg-white text-blue-600' },
+                { label: '', cls: 'bg-amber-400/90' },
+              ].map((cell, i) => (
+                <div
+                  key={i}
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center font-display font-extrabold text-sm shadow-2xs ${cell.cls}`}
+                >
+                  {cell.label}
+                </div>
+              ))}
+            </div>
           </div>
+        );
 
-          {/* Glowing Snake Body */}
-          <div className="relative z-10 flex items-center">
-            <div className="flex flex-col gap-1.5 items-end">
-              <div className="flex gap-1.5">
-                <div className="w-4 h-4 rounded-sm bg-emerald-700" />
-                <div className="w-4 h-4 rounded-sm bg-emerald-600" />
-                <div className="w-4 h-4 rounded-sm bg-emerald-500 shadow-[0_0_8px_#10b981]" />
-              </div>
-              <div className="flex gap-1.5">
-                <div className="w-4 h-4 rounded-sm bg-emerald-400" />
-                <div className="w-4 h-4 rounded-sm bg-emerald-400" />
-                {/* Snake Head with eyes */}
-                <div className="relative w-5 h-5 rounded-sm bg-emerald-300 shadow-[0_0_14px_#34d399] flex items-center justify-around px-0.5">
-                  <div className="w-1 h-1 bg-black rounded-full" />
-                  <div className="w-1 h-1 bg-black rounded-full" />
+      case 'target':
+        return (
+          <div className="relative w-full h-full flex items-center justify-center bg-gradient-to-br from-emerald-400 via-teal-400 to-cyan-500 overflow-hidden">
+            <div className="relative flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
+              <div className="w-28 h-28 rounded-full bg-white shadow-lg flex items-center justify-center">
+                <div className="w-20 h-20 rounded-full bg-rose-500 flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center">
+                    <div className="w-6 h-6 rounded-full bg-rose-500" />
+                  </div>
                 </div>
               </div>
+              <div className="absolute -right-5 -bottom-3 w-12 h-2 bg-slate-900 rounded-full -rotate-45 origin-left shadow-md" />
             </div>
           </div>
-        </div>
-      );
+        );
 
-    case 'bird': // Cyber Flappy
-      return (
-        <div className={`relative flex items-center justify-center bg-gradient-to-b from-[#180e29] via-[#101026] to-[#070716] overflow-hidden ${className}`}>
-          {/* Laser Pillars / Pipes */}
-          <div className="absolute top-0 right-7 w-8 h-14 bg-gradient-to-b from-cyan-600 to-cyan-400 rounded-b-md border-b-4 border-cyan-200 shadow-[0_0_10px_#06b6d4]" />
-          <div className="absolute bottom-0 right-7 w-8 h-16 bg-gradient-to-t from-cyan-600 to-cyan-400 rounded-t-md border-t-4 border-cyan-200 shadow-[0_0_10px_#06b6d4]" />
-          
-          {/* Cyber Flappy Robot */}
-          <div className="relative z-10 flex items-center gap-1">
-            <div className="relative w-9 h-7 rounded-full bg-amber-400 border-2 border-amber-300 shadow-[0_0_12px_#f59e0b] flex items-center justify-center">
-              {/* Eye */}
-              <div className="absolute top-1.5 right-2 w-3 h-3 bg-white rounded-full flex items-center justify-center">
-                <div className="w-1.5 h-1.5 bg-black rounded-full" />
-              </div>
-              {/* Wing */}
-              <div className="w-3.5 h-2.5 bg-amber-500 rounded-full border border-amber-600" />
-              {/* Beak */}
-              <div className="absolute -right-2 top-2.5 w-3 h-2 bg-orange-500 rounded-r-md" />
-            </div>
-            {/* Jet Thrust particles */}
-            <div className="flex gap-1">
-              <div className="w-2 h-1.5 bg-cyan-400 rounded-full opacity-80 animate-pulse" />
-              <div className="w-1.5 h-1 bg-cyan-200 rounded-full opacity-50" />
+      case 'brain':
+        return (
+          <div className="relative w-full h-full flex items-center justify-center bg-gradient-to-br from-violet-500 via-indigo-500 to-blue-500 overflow-hidden p-4">
+            <div className="grid grid-cols-3 gap-2 w-36 max-w-[78%] aspect-square bg-white/20 backdrop-blur-xs p-2.5 rounded-2xl border border-white/35 shadow-lg transition-transform duration-300 group-hover:scale-[1.05]">
+              {[
+                'bg-rose-400',
+                'bg-white/40',
+                'bg-amber-300',
+                'bg-white/40',
+                'bg-cyan-300 ring-4 ring-white/80',
+                'bg-white/40',
+                'bg-emerald-300',
+                'bg-white/40',
+                'bg-fuchsia-300',
+              ].map((bg, i) => (
+                <div key={i} className={`rounded-xl shadow-xs ${bg}`} />
+              ))}
             </div>
           </div>
-        </div>
-      );
+        );
 
-    case 'bricks': // Neon Brick Breaker
-      return (
-        <div className={`relative flex flex-col items-center justify-between p-4 bg-gradient-to-b from-[#140b2b] via-[#110e21] to-[#070512] overflow-hidden ${className}`}>
-          {/* Top Bricks Matrix */}
-          <div className="w-full flex flex-col gap-1.5 pt-1">
-            <div className="grid grid-cols-4 gap-1.5">
-              <div className="h-3 rounded-xs bg-pink-500 shadow-[0_0_6px_#ec4899]" />
-              <div className="h-3 rounded-xs bg-purple-500 shadow-[0_0_6px_#a855f7]" />
-              <div className="h-3 rounded-xs bg-indigo-500 shadow-[0_0_6px_#6366f1]" />
-              <div className="h-3 rounded-xs bg-pink-500 shadow-[0_0_6px_#ec4899]" />
-            </div>
-            <div className="grid grid-cols-4 gap-1.5">
-              <div className="h-3 rounded-xs bg-cyan-500 shadow-[0_0_6px_#06b6d4]" />
-              <div className="h-3 rounded-xs bg-emerald-500 shadow-[0_0_6px_#10b981]" />
-              <div className="h-3 rounded-xs bg-yellow-500 shadow-[0_0_6px_#eab308]" />
-              <div className="h-3 rounded-xs bg-cyan-500 shadow-[0_0_6px_#06b6d4]" />
+      case 'rocket':
+        return (
+          <div className="relative w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-600 via-indigo-600 to-sky-500 overflow-hidden">
+            <div className="w-20 h-20 rounded-2xl bg-white/20 border border-white/35 flex items-center justify-center text-white font-display font-extrabold text-2xl shadow-lg">
+              GD
             </div>
           </div>
+        );
 
-          {/* Energy Ball */}
-          <div className="relative self-center my-auto">
-            <div className="w-3.5 h-3.5 rounded-full bg-white shadow-[0_0_10px_#ffffff,0_0_18px_#c084fc]" />
-          </div>
-
-          {/* Paddle */}
-          <div className="w-20 h-3 rounded-full bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 shadow-[0_0_12px_#c084fc]" />
-        </div>
-      );
-
-    case 'grid': // 2048
-      return (
-        <div className={`relative flex items-center justify-center p-3 bg-gradient-to-br from-[#200918] via-[#170c1e] to-[#0d0510] overflow-hidden ${className}`}>
-          <div className="grid grid-cols-2 gap-2">
-            <div className="w-11 h-11 rounded-lg bg-pink-500/30 border border-pink-500/50 flex items-center justify-center font-bold text-pink-300 text-sm shadow-[0_0_8px_rgba(236,72,153,0.3)]">
-              512
-            </div>
-            <div className="w-11 h-11 rounded-lg bg-rose-500/40 border border-rose-500/60 flex items-center justify-center font-bold text-rose-200 text-sm shadow-[0_0_10px_rgba(244,63,94,0.4)]">
-              1024
-            </div>
-            <div className="w-11 h-11 rounded-lg bg-purple-500/30 border border-purple-500/50 flex items-center justify-center font-bold text-purple-300 text-sm shadow-[0_0_8px_rgba(168,85,247,0.3)]">
-              256
-            </div>
-            <div className="w-11 h-11 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 border border-amber-300 flex items-center justify-center font-extrabold text-slate-950 text-sm shadow-[0_0_16px_rgba(245,158,11,0.6)]">
-              2048
+      case 'snake':
+        return (
+          <div className="relative w-full h-full flex items-center justify-center bg-gradient-to-br from-emerald-500 via-green-500 to-teal-400 overflow-hidden">
+            <div className="flex items-center gap-1.5">
+              <div className="w-7 h-7 rounded-lg bg-lime-200 shadow-sm" />
+              <div className="w-7 h-7 rounded-lg bg-lime-300 shadow-sm" />
+              <div className="w-7 h-7 rounded-lg bg-white shadow-sm" />
+              <div className="w-5 h-5 rounded-full bg-rose-500 ml-3 shadow-md" />
             </div>
           </div>
-        </div>
-      );
+        );
 
-    case 'car': // Highway Racer
-      return (
-        <div className={`relative flex items-center justify-center bg-gradient-to-b from-[#180a0a] via-[#12080a] to-[#080203] overflow-hidden ${className}`}>
-          {/* Road markings */}
-          <div className="absolute inset-y-0 w-24 bg-[#1e1315] border-x-2 border-red-500/30 flex justify-around">
-            <div className="w-1 h-full bg-[linear-gradient(to_bottom,#ef4444_50%,transparent_50%)] bg-[size:4px_24px] opacity-40" />
-            <div className="w-1 h-full bg-[linear-gradient(to_bottom,#ef4444_50%,transparent_50%)] bg-[size:4px_24px] opacity-40" />
-          </div>
-
-          {/* Enemy Car ahead */}
-          <div className="absolute top-4 left-1/3 w-6 h-10 rounded-sm bg-slate-500 border border-slate-400 flex flex-col justify-between py-1 items-center opacity-80">
-            <div className="w-4 h-1.5 bg-slate-800 rounded-xs" />
-            <div className="flex justify-between w-4 px-0.5">
-              <div className="w-1 h-1 bg-red-400 rounded-full" />
-              <div className="w-1 h-1 bg-red-400 rounded-full" />
+      case 'car':
+        return (
+          <div className="relative w-full h-full flex items-center justify-center bg-gradient-to-br from-rose-500 via-orange-500 to-amber-400 overflow-hidden">
+            <div className="w-16 h-24 rounded-2xl bg-white shadow-xl border-2 border-rose-200 flex flex-col items-center justify-between py-2.5">
+              <div className="w-10 h-5 rounded-md bg-sky-500/80" />
+              <div className="w-10 h-4 rounded-md bg-slate-800/80" />
             </div>
           </div>
+        );
 
-          {/* Player Cyber Racer */}
-          <div className="relative z-10 w-7 h-12 rounded-md bg-gradient-to-t from-red-600 via-rose-500 to-red-400 border border-red-300 shadow-[0_0_14px_#ef4444] flex flex-col justify-between p-1 items-center">
-            {/* Front Headlights */}
-            <div className="flex justify-between w-full px-0.5">
-              <div className="w-1.5 h-1 bg-cyan-300 rounded-xs shadow-[0_0_6px_#67e8f9]" />
-              <div className="w-1.5 h-1 bg-cyan-300 rounded-xs shadow-[0_0_6px_#67e8f9]" />
-            </div>
-            <div className="w-4 h-3 bg-slate-950 rounded-xs border border-red-300/40" />
-            {/* Rear Exhaust Boost */}
-            <div className="flex gap-1 -mb-2.5">
-              <div className="w-1.5 h-3 bg-orange-400 rounded-full shadow-[0_0_8px_#f97316]" />
-              <div className="w-1.5 h-3 bg-orange-400 rounded-full shadow-[0_0_8px_#f97316]" />
-            </div>
-          </div>
-        </div>
-      );
-
-    case 'pong': // Retro Pong
-      return (
-        <div className={`relative flex items-center justify-between px-6 bg-gradient-to-b from-[#061816] via-[#091515] to-[#030d0d] overflow-hidden ${className}`}>
-          {/* Center Net line */}
-          <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-0.5 border-r-2 border-dashed border-teal-500/40" />
-          
-          {/* Left Paddle */}
-          <div className="w-2.5 h-12 rounded-sm bg-teal-400 shadow-[0_0_10px_#2dd4bf]" />
-
-          {/* Glowing Ball */}
-          <div className="relative -ml-4 w-3.5 h-3.5 rounded-full bg-white shadow-[0_0_12px_#ffffff]" />
-
-          {/* Right Paddle */}
-          <div className="w-2.5 h-12 rounded-sm bg-teal-400 shadow-[0_0_10px_#2dd4bf]" />
-        </div>
-      );
-
-    case 'blocks': // Tetris / Block Fall
-      return (
-        <div className={`relative flex items-center justify-center p-3 bg-gradient-to-b from-[#091629] via-[#081220] to-[#030912] overflow-hidden ${className}`}>
-          <div className="flex flex-col gap-1 items-center">
-            {/* T-Piece Falling */}
-            <div className="flex flex-col items-center mb-3">
-              <div className="w-4 h-4 bg-purple-500 rounded-xs shadow-[0_0_6px_#a855f7] border border-purple-300/50" />
-              <div className="flex">
-                <div className="w-4 h-4 bg-purple-500 rounded-xs shadow-[0_0_6px_#a855f7] border border-purple-300/50" />
-                <div className="w-4 h-4 bg-purple-500 rounded-xs shadow-[0_0_6px_#a855f7] border border-purple-300/50" />
-                <div className="w-4 h-4 bg-purple-500 rounded-xs shadow-[0_0_6px_#a855f7] border border-purple-300/50" />
-              </div>
-            </div>
-
-            {/* Bottom Stack */}
-            <div className="flex gap-1">
-              <div className="w-4 h-4 bg-cyan-500 rounded-xs shadow-[0_0_6px_#06b6d4] border border-cyan-300/50" />
-              <div className="w-4 h-4 bg-cyan-500 rounded-xs shadow-[0_0_6px_#06b6d4] border border-cyan-300/50" />
-              <div className="w-4 h-4 bg-amber-500 rounded-xs shadow-[0_0_6px_#f59e0b] border border-amber-300/50" />
-              <div className="w-4 h-4 bg-amber-500 rounded-xs shadow-[0_0_6px_#f59e0b] border border-amber-300/50" />
-              <div className="w-4 h-4 bg-emerald-500 rounded-xs shadow-[0_0_6px_#10b981] border border-emerald-300/50" />
+      case 'blocks':
+        return (
+          <div className="relative w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-500 via-blue-500 to-cyan-400 overflow-hidden">
+            <div className="grid grid-cols-3 gap-1.5">
+              <div className="w-7 h-7 rounded-md bg-amber-300 shadow-sm" />
+              <div className="w-7 h-7 rounded-md bg-rose-400 shadow-sm" />
+              <div className="w-7 h-7 rounded-md bg-transparent" />
+              <div className="w-7 h-7 rounded-md bg-cyan-200 shadow-sm" />
+              <div className="w-7 h-7 rounded-md bg-rose-400 shadow-sm" />
+              <div className="w-7 h-7 rounded-md bg-emerald-300 shadow-sm" />
             </div>
           </div>
-        </div>
-      );
+        );
 
-    case 'asteroid': // Cosmic Asteroids
-      return (
-        <div className={`relative flex items-center justify-center bg-gradient-to-b from-[#180d28] via-[#12081f] to-[#07030e] overflow-hidden ${className}`}>
-          {/* Big Asteroid */}
-          <div className="absolute top-3 left-4 w-12 h-12 rounded-full border border-purple-400/60 bg-purple-900/30 flex items-center justify-center">
-            <div className="w-3 h-3 rounded-full bg-purple-400/20" />
+      case 'bricks':
+        return (
+          <div className="relative w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-fuchsia-500 via-pink-500 to-orange-400 overflow-hidden p-4">
+            <div className="grid grid-cols-4 gap-1.5 w-36">
+              {['bg-amber-300', 'bg-rose-200', 'bg-cyan-300', 'bg-lime-300', 'bg-white', 'bg-amber-300', 'bg-pink-200', 'bg-sky-300'].map((c, i) => (
+                <div key={i} className={`h-4 rounded-sm ${c} shadow-xs`} />
+              ))}
+            </div>
+            <div className="w-3.5 h-3.5 rounded-full bg-white shadow-md my-1" />
+            <div className="w-16 h-2.5 rounded-full bg-white shadow-md" />
           </div>
+        );
 
-          {/* Small Asteroid */}
-          <div className="absolute bottom-4 right-6 w-8 h-8 rounded-full border border-purple-400/60 bg-purple-900/30 flex items-center justify-center" />
-
-          {/* Laser Projectile */}
-          <div className="absolute top-1/2 left-1/2 w-3 h-1 bg-cyan-300 rounded-full shadow-[0_0_8px_#67e8f9]" />
-
-          {/* Vector Spaceship */}
-          <div className="relative z-10 rotate-45">
-            <svg width="28" height="34" viewBox="0 0 28 34">
-              <polygon points="14,2 26,30 14,24 2,30" fill="none" stroke="#c084fc" strokeWidth="2.5" />
-            </svg>
+      default:
+        return (
+          <div
+            className="w-full h-full flex items-center justify-center text-white font-display font-extrabold text-3xl"
+            style={{ backgroundColor: accentColor }}
+          >
+            {title.slice(0, 2).toUpperCase()}
           </div>
-        </div>
-      );
+        );
+    }
+  };
 
-    case 'bomb': // Minesweeper
-      return (
-        <div className={`relative flex items-center justify-center p-3 bg-gradient-to-br from-[#1c1809] via-[#141006] to-[#0a0802] overflow-hidden ${className}`}>
-          <div className="grid grid-cols-3 gap-1.5">
-            <div className="w-8 h-8 rounded-sm bg-yellow-500/20 border border-yellow-500/40 flex items-center justify-center text-xs font-bold text-yellow-300">
-              1
-            </div>
-            <div className="w-8 h-8 rounded-sm bg-yellow-500/20 border border-yellow-500/40 flex items-center justify-center text-xs font-bold text-emerald-400">
-              2
-            </div>
-            {/* Flagged */}
-            <div className="w-8 h-8 rounded-sm bg-red-500/20 border border-red-500/40 flex items-center justify-center text-red-400 font-bold text-sm">
-              🚩
-            </div>
-            <div className="w-8 h-8 rounded-sm bg-slate-800/80 border border-slate-700 flex items-center justify-center text-xs text-slate-400">
-              •
-            </div>
-            {/* Cyber Mine */}
-            <div className="w-8 h-8 rounded-sm bg-amber-500/30 border border-amber-500 flex items-center justify-center text-amber-300 text-sm shadow-[0_0_8px_#f59e0b]">
-              💣
-            </div>
-            <div className="w-8 h-8 rounded-sm bg-yellow-500/20 border border-yellow-500/40 flex items-center justify-center text-xs font-bold text-yellow-300">
-              1
-            </div>
-          </div>
-        </div>
-      );
-
-    case 'target': // Speed Reflex
-      return (
-        <div className={`relative flex items-center justify-center bg-gradient-to-br from-[#061e16] via-[#091712] to-[#040e0a] overflow-hidden ${className}`}>
-          {/* Target Ring */}
-          <div className="relative w-20 h-20 rounded-full border-2 border-dashed border-emerald-500/60 flex items-center justify-center">
-            <div className="w-14 h-14 rounded-full border-2 border-emerald-400/80 flex items-center justify-center">
-              <div className="w-7 h-7 rounded-full bg-emerald-500 shadow-[0_0_12px_#10b981] flex items-center justify-center">
-                <div className="w-2.5 h-2.5 bg-white rounded-full" />
-              </div>
-            </div>
-            {/* Crosshair Lines */}
-            <div className="absolute w-24 h-0.5 bg-emerald-400/40" />
-            <div className="absolute h-24 w-0.5 bg-emerald-400/40" />
-          </div>
-        </div>
-      );
-
-    case 'brain': // Memory Matrix
-    default:
-      return (
-        <div className={`relative flex items-center justify-center p-3 bg-gradient-to-br from-[#121028] via-[#0f0e20] to-[#060610] overflow-hidden ${className}`}>
-          <div className="grid grid-cols-2 gap-2">
-            <div className="w-9 h-9 rounded-lg bg-indigo-500/30 border border-indigo-500/40 shadow-[0_0_10px_#6366f1]" />
-            <div className="w-9 h-9 rounded-lg bg-pink-500/20 border border-pink-500/30" />
-            <div className="w-9 h-9 rounded-lg bg-cyan-500/20 border border-cyan-500/30" />
-            <div className="w-9 h-9 rounded-lg bg-indigo-500/40 border border-indigo-400 shadow-[0_0_12px_#818cf8]" />
-          </div>
-        </div>
-      );
-  }
+  return (
+    <div className={`relative w-full h-full overflow-hidden ${className}`}>
+      {renderIllustration()}
+    </div>
+  );
 };

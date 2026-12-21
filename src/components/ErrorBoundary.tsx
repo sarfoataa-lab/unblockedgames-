@@ -22,14 +22,6 @@ export class ErrorBoundary extends Component<Props, State> {
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('Uncaught error in component tree:', error, errorInfo);
-    // Always guarantee loading screen is dismissed even if error occurred during initial mount
-    if (typeof window !== 'undefined' && typeof (window as any).dismissLoadingScreen === 'function') {
-      try {
-        (window as any).dismissLoadingScreen();
-      } catch {
-        // ignore
-      }
-    }
   }
 
   private handleReload = () => {
@@ -45,42 +37,42 @@ export class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#090d16] text-slate-100 flex flex-col items-center justify-center p-6 text-center">
-          <div className="max-w-md w-full bg-[#0d1322] border border-rose-500/30 rounded-2xl p-6 shadow-2xl space-y-4">
-            <div className="w-12 h-12 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/40 flex items-center justify-center mx-auto">
+        <div className="min-h-screen bg-[#FBF7F0] text-[#141210] flex flex-col items-center justify-center p-6 text-center">
+          <div className="max-w-md w-full bg-[#FFFDF9] border border-[#E6DDD0] rounded-2xl p-8 shadow-sm space-y-4">
+            <div className="w-12 h-12 rounded-2xl bg-[#F7E8E1] text-[#9A3B1D] flex items-center justify-center mx-auto">
               <AlertTriangle className="w-6 h-6" />
             </div>
-            
-            <h2 className="font-gaming text-xl font-bold text-white tracking-wide">
+
+            <h2 className="font-display text-xl font-bold text-[#141210]">
               Something went wrong loading this view
             </h2>
-            
-            <p className="text-xs text-slate-400 leading-relaxed">
-              An unexpected error occurred. The rest of the Akwasi Unblocked Games portal is still available.
+
+            <p className="text-sm text-[#6B6258] leading-relaxed">
+              An unexpected error occurred. Try reloading or returning to the Kwasi home page.
             </p>
 
             {this.state.error && (
-              <pre className="p-2.5 bg-slate-950/80 rounded-lg text-[11px] text-rose-300 font-mono text-left overflow-x-auto max-h-24">
+              <pre className="p-3 bg-[#F3ECE1] border border-[#E6DDD0] rounded-xl text-xs text-[#9A3B1D] font-mono text-left overflow-x-auto max-h-24">
                 {this.state.error.message}
               </pre>
             )}
 
-            <div className="flex items-center gap-2 pt-2">
+            <div className="flex items-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={this.handleReload}
-                className="flex-1 py-2 px-3 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-gaming font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-md"
+                className="flex-1 py-2.5 px-4 bg-[#B84A27] hover:bg-[#9A3B1D] text-white font-semibold text-sm rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>Reload Portal</span>
+                <RefreshCw className="w-4 h-4" />
+                <span>Reload</span>
               </button>
               <button
                 type="button"
                 onClick={this.handleGoHome}
-                className="py-2 px-4 bg-slate-800 hover:bg-slate-700 text-slate-200 font-gaming font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 border border-slate-700"
+                className="py-2.5 px-4 bg-[#F3ECE1] hover:bg-[#E6DDD0] text-[#141210] font-semibold text-sm rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
-                <Home className="w-3.5 h-3.5" />
-                <span>Homepage</span>
+                <Home className="w-4 h-4" />
+                <span>Home</span>
               </button>
             </div>
           </div>

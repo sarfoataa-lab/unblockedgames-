@@ -1,43 +1,49 @@
 /**
- * Akwasi Unblocked Games - Search & Filtering Engine
- * Real-time instant search across websites and gaming titles with safe null checking.
+ * Akwasi Unblocked Games - Search & Address Bar Portal Module
+ * Provides:
+ * - Search or enter a website...
+ * - Prominent "UNBLOCKER" button for direct website opening / web searching
+ * - Real-time filtering of Quick Access cards
+ * - No proxies, no cloaking, no network-filter bypassing
  */
 
-import { WEBSITES_LIST, renderWebsites } from "./websites.js";
+import { QUICK_ACCESS_LIST, renderQuickAccess } from "./websites.js";
 
 export function initSearch() {
   try {
     const searchInput = document.querySelector('#search-input');
     const searchForm = document.querySelector('#search-form');
     const clearBtn = document.querySelector('#search-clear-btn');
-    const categoryTabs = document.querySelectorAll('.cat-pill');
 
-    let currentCategory = 'all';
     let currentQuery = '';
 
-    function filterAndRender() {
+    function filterCards() {
       const q = currentQuery.trim().toLowerCase();
-      const filtered = WEBSITES_LIST.filter(item => {
-        const matchesCat = currentCategory === 'all' || item.category === currentCategory;
-        const matchesQuery = !q ||
+      if (!q) {
+        renderQuickAccess(QUICK_ACCESS_LIST);
+        if (clearBtn) clearBtn.style.display = 'none';
+        return;
+      }
+
+      if (clearBtn) clearBtn.style.display = 'inline-flex';
+
+      const filtered = QUICK_ACCESS_LIST.filter(item => {
+        return (
           item.name.toLowerCase().includes(q) ||
           item.description.toLowerCase().includes(q) ||
-          item.badge.toLowerCase().includes(q);
-        return matchesCat && matchesQuery;
+          item.badge.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q)
+        );
       });
 
-      renderWebsites(filtered);
-
-      if (clearBtn) {
-        clearBtn.style.display = q ? 'inline-flex' : 'none';
-      }
+      renderQuickAccess(filtered);
     }
 
     if (searchInput) {
       searchInput.addEventListener('input', (e) => {
         const target = e.target;
         currentQuery = (target && target.value) ? target.value : '';
-        filterAndRender();
+        filterCards();
       });
     }
 
@@ -48,7 +54,7 @@ export function initSearch() {
           currentQuery = '';
           searchInput.focus();
         }
-        filterAndRender();
+        filterCards();
       });
     }
 
@@ -58,28 +64,19 @@ export function initSearch() {
         const q = searchInput ? searchInput.value.trim() : '';
         if (!q) return;
 
-        // If user enters a full domain or URL, open directly
-        if (/^(https?:\/\/|[a-z0-9-]+\.[a-z]{2,})/i.test(q)) {
-          const url = q.startsWith('http') ? q : `https://${q}`;
-          window.open(url, '_blank', 'noopener,noreferrer');
+        // Check if query is a full URL or domain
+        const isUrl = /^(https?:\/\/|[a-z0-9-]+\.[a-z]{2,})/i.test(q);
+        if (isUrl) {
+          const targetUrl = /^https?:\/\//i.test(q) ? q : `https://${q}`;
+          window.open(targetUrl, '_blank', 'noopener,noreferrer');
         } else {
-          // Otherwise search on Google
+          // Standard web search query
           window.open(`https://www.google.com/search?q=${encodeURIComponent(q)}`, '_blank', 'noopener,noreferrer');
         }
       });
     }
 
-    categoryTabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        categoryTabs.forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        const cat = tab.getAttribute('data-category');
-        currentCategory = cat || 'all';
-        filterAndRender();
-      });
-    });
-
   } catch (err) {
-    console.error('Error initializing search engine:', err);
+    console.error('Error initializing search portal:', err);
   }
 }

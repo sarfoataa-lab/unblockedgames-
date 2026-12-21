@@ -9,6 +9,9 @@ import { initSearch } from "./search.js";
 import { initWebsites } from "./websites.js";
 import { initGaming } from "./gaming.js";
 import { initBackground } from "./background.js";
+import { initSettings } from "./settings.js";
+import { initNetwork } from "./network.js";
+import { initConnectionOptimizer } from "./connectionOptimizer.js";
 
 /**
  * Dismiss the loading screen cleanly and safely
@@ -39,7 +42,8 @@ export function dismissLoadingScreen() {
  * 3. Search initializes
  * 4. Gaming links initialize
  * 5. Background initializes
- * 6. Loading screen disappears
+ * 6. Settings initializes & applies saved user configuration
+ * 7. Loading screen disappears
  */
 function initializeApp() {
   try {
@@ -77,8 +81,37 @@ function initializeApp() {
     console.warn('Background animation fallback to CSS galaxy gradient:', e);
   }
 
-  // 6. Loading screen disappears
-  setTimeout(dismissLoadingScreen, 60);
+  try {
+    // 6. Settings initializes (applies saved user preferences)
+    initSettings();
+  } catch (e) {
+    console.error('Failed to initialize settings:', e);
+  }
+
+  try {
+    // 7. Network dashboard telemetry initializes
+    initNetwork();
+  } catch (e) {
+    console.error('Failed to initialize network dashboard:', e);
+  }
+
+  try {
+    // 8. Automatic Connection Optimizer: checks online state, probes authorized servers, selects best quality, and transitions smoothly to dashboard
+    initConnectionOptimizer();
+  } catch (e) {
+    console.error('Failed to initialize connection optimizer:', e);
+    setTimeout(dismissLoadingScreen, 200);
+  }
+
+  // Register high-performance static asset caching Service Worker for slow connections & Chromebooks
+  if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch((err) => {
+        // Silently tolerate if SW is unsupported or restricted by sandbox policy
+        console.debug('ServiceWorker registration handled:', err);
+      });
+    });
+  }
 }
 
 // Ensure execution whether DOM is already parsed or loading
@@ -88,5 +121,5 @@ if (document.readyState === 'loading') {
   initializeApp();
 }
 
-// Error fallback: ensure loading screen can NEVER remain visible forever
-setTimeout(dismissLoadingScreen, 1200);
+// Failsafe timeout in case of unexpected script blockage
+setTimeout(dismissLoadingScreen, 10000);

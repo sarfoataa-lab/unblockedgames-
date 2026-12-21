@@ -1,14 +1,75 @@
 import { Game, CategoryInfo } from '../types';
+import galaxyCover from '../assets/images/thumb_galaxy_defender_1797815879360.jpg';
+import snakeCover from '../assets/images/thumb_retro_snake_1797815879308.jpg';
+import racerCover from '../assets/images/thumb_highway_racer_1797815879700.jpg';
+import blockFallCover from '../assets/images/thumb_block_fall_1797815879296.jpg';
+import brickBreakerCover from '../assets/images/thumb_brick_breaker_1797815880783.jpg';
 
 export const CATEGORIES: CategoryInfo[] = [
-  { id: 'all', name: 'All Games', iconName: 'Gamepad2' },
-  { id: 'action', name: 'Action', iconName: 'Flame' },
-  { id: 'arcade', name: 'Arcade', iconName: 'Zap' },
-  { id: 'puzzle', name: 'Puzzle', iconName: 'Brain' },
-  { id: 'retro', name: 'Retro 8-Bit', iconName: 'Sparkles' },
-  { id: 'racing', name: 'Racing', iconName: 'Trophy' },
-  { id: 'sports', name: 'Sports', iconName: 'Activity' },
-  { id: 'strategy', name: 'Strategy', iconName: 'Shield' },
+  {
+    id: 'all',
+    name: 'All Games',
+    description: 'Browse the full catalog of instant browser games.',
+    accentBg: 'bg-blue-50',
+    accentText: 'text-blue-700',
+    iconName: 'Gamepad2',
+  },
+  {
+    id: 'action',
+    name: 'Action',
+    description: 'Fast reflexes, space combat, and high-energy runs.',
+    accentBg: 'bg-rose-50',
+    accentText: 'text-rose-700',
+    iconName: 'Flame',
+  },
+  {
+    id: 'arcade',
+    name: 'Arcade',
+    description: 'Pick-up-and-play classics built for quick sessions.',
+    accentBg: 'bg-amber-50',
+    accentText: 'text-amber-700',
+    iconName: 'Zap',
+  },
+  {
+    id: 'puzzle',
+    name: 'Puzzle',
+    description: 'Sharp logic, pattern matching, and tile mergers.',
+    accentBg: 'bg-indigo-50',
+    accentText: 'text-indigo-700',
+    iconName: 'Brain',
+  },
+  {
+    id: 'retro',
+    name: 'Retro',
+    description: 'Modern takes on beloved 8-bit favorites.',
+    accentBg: 'bg-emerald-50',
+    accentText: 'text-emerald-700',
+    iconName: 'Sparkles',
+  },
+  {
+    id: 'racing',
+    name: 'Racing',
+    description: 'High-speed highway dodging and drift runs.',
+    accentBg: 'bg-orange-50',
+    accentText: 'text-orange-700',
+    iconName: 'Trophy',
+  },
+  {
+    id: 'sports',
+    name: 'Sports',
+    description: 'Head-to-head paddle duels and arcade matches.',
+    accentBg: 'bg-teal-50',
+    accentText: 'text-teal-700',
+    iconName: 'Activity',
+  },
+  {
+    id: 'strategy',
+    name: 'Strategy',
+    description: 'Calculated moves and tactical board challenges.',
+    accentBg: 'bg-violet-50',
+    accentText: 'text-violet-700',
+    iconName: 'Shield',
+  },
 ];
 
 export const GAMES_LIST: Game[] = [
@@ -19,137 +80,201 @@ export const GAMES_LIST: Game[] = [
     category: 'arcade',
     rating: 4.9,
     plays: 74200,
-    badge: 'HOT',
-    accentColor: '#06b6d4',
+    shortDesc: 'Pilot your starfighter against descending alien waves.',
+    accentColor: '#2563eb',
     iconType: 'rocket',
-    description: 'Pilot your hyper-charged starfighter through alien formations. Dodge enemy plasma fire, take cover behind plasma barriers, and blast cosmic invaders before they breach orbit!',
+    thumbnailUrl: galaxyCover,
+    sourceType: 'builtin',
+    addedAt: '2026-10-12',
+    featured: true,
+    trending: true,
+    popular: true,
+    description:
+      'Pilot your starfighter through alien formations. Dodge enemy plasma fire, take cover behind degrading barriers, and clear each sector before the invaders reach orbit.',
     instructions: [
       'Move left and right using the Arrow keys or A/D.',
       'Press Spacebar to fire your photon blasters.',
-      'Destroy alien invaders before they reach the bottom of the sector.',
-      'Take tactical cover behind the bunker shields — but be careful, shields degrade when hit!'
+      'Clear alien invaders before they reach the bottom of the sector.',
+      'Use the bunker shields for cover — watch out as they wear down when hit.',
     ],
     controls: [
       { key: '← / → or A / D', action: 'Move Ship Left / Right' },
-      { key: 'Spacebar', action: 'Shoot Laser Blaster' },
-      { key: 'P', action: 'Pause Game' }
+      { key: 'Spacebar', action: 'Shoot Blaster' },
+      { key: 'P', action: 'Pause Game' },
     ],
-    tags: ['Space', 'Shooter', 'Retro', 'Arcade']
+    tags: ['Space', 'Shooter', 'Arcade'],
   },
   {
     id: 'retro-snake',
-    title: 'Retro Snake Neon',
+    title: 'Retro Snake',
     slug: 'retro-snake',
     category: 'retro',
     rating: 4.8,
     plays: 89100,
-    badge: 'POPULAR',
-    accentColor: '#10b981',
+    shortDesc: 'Eat glowing orbs and grow your snake without crashing.',
+    accentColor: '#059669',
     iconType: 'snake',
-    description: 'The definitive retro neon snake! Slither through a cyber grid, devour glowing power orbs, grow longer, and strive for the legendary 1,000+ point record without crashing into walls or your tail.',
+    thumbnailUrl: snakeCover,
+    sourceType: 'builtin',
+    addedAt: '2026-09-20',
+    featured: true,
+    trending: true,
+    popular: true,
+    description:
+      'A crisp modern remake of the classic grid snake game. Steer smoothly, devour apples and bonus orbs for score multipliers, and see how long you can last without hitting a wall or your own tail.',
     instructions: [
-      'Steer the snake in four directions using Arrow keys or WASD.',
-      'Consume glowing green energy orbs to lengthen your snake and boost score.',
-      'Grab golden bonus orbs quickly before they disappear for 5x points!',
-      'Avoid colliding with the perimeter border or your own growing body.'
+      'Steer in four directions using Arrow keys or WASD.',
+      'Collect energy orbs to lengthen your snake and raise your score.',
+      'Grab bonus golden orbs quickly before they expire for extra points.',
+      'Avoid the perimeter border and your own body.',
     ],
     controls: [
-      { key: 'Arrow Keys or WASD', action: 'Steer Snake Direction' },
-      { key: 'Spacebar', action: 'Pause / Resume' }
+      { key: 'Arrow Keys or WASD', action: 'Steer Snake' },
+      { key: 'Spacebar', action: 'Pause / Resume' },
     ],
-    tags: ['Classic', 'Snake', 'Retro', 'Addictive']
-  },
-  {
-    id: 'cyber-flappy',
-    title: 'Cyber Flappy',
-    slug: 'cyber-flappy',
-    category: 'arcade',
-    rating: 4.7,
-    plays: 62500,
-    badge: 'HOT',
-    accentColor: '#f59e0b',
-    iconType: 'bird',
-    description: 'Navigate a high-tech robotic drone through a dense neon skyscraper corridor. Time your thruster pulses with precision to thread the narrow gaps between laser pylons.',
-    instructions: [
-      'Tap Spacebar, Click, or Tap screen to pulse upward.',
-      'Gravity pulls you downward continuously — master your rhythm.',
-      'Pass cleanly between each laser gate to earn 1 point.',
-      'Compete to beat your local high score!'
-    ],
-    controls: [
-      { key: 'Spacebar or Click', action: 'Flap / Thrust Upward' }
-    ],
-    tags: ['Arcade', 'Physics', 'Quick Play', 'One-Button']
-  },
-  {
-    id: 'brick-breaker',
-    title: 'Neon Brick Breaker',
-    slug: 'brick-breaker',
-    category: 'arcade',
-    rating: 4.9,
-    plays: 54300,
-    badge: 'CLASSIC',
-    accentColor: '#8b5cf6',
-    iconType: 'bricks',
-    description: 'A glowing homage to Breakout and Arkanoid! Bounce quantum energy spheres off your paddle to shatter dense neon brick patterns, unlock multiball bonuses, and rack up combo multipliers.',
-    instructions: [
-      'Slide the paddle left and right with Arrow Keys, A/D, or mouse movement.',
-      'Bounce the energy ball against colored bricks to eliminate them.',
-      'The bounce angle changes depending on where the ball strikes your paddle.',
-      'Clear all bricks to advance to the next level!'
-    ],
-    controls: [
-      { key: 'Mouse or ← / → / A / D', action: 'Move Paddle' },
-      { key: 'Spacebar', action: 'Launch Ball / Pause' }
-    ],
-    tags: ['Breakout', 'Arcade', 'Retro', 'Bricks']
-  },
-  {
-    id: '2048-cyber',
-    title: '2048 Cyber Grid',
-    slug: '2048-cyber',
-    category: 'puzzle',
-    rating: 4.8,
-    plays: 93400,
-    badge: 'POPULAR',
-    accentColor: '#ec4899',
-    iconType: 'grid',
-    description: 'Join the matching data nodes to unlock the ultimate 2048 core! Slide numbered tiles across the 4x4 cyber grid; when two tiles with the same number touch, they merge into one.',
-    instructions: [
-      'Use Arrow keys, WASD, or swipe gestures to shift all tiles simultaneously.',
-      'Matching values merge (2 + 2 = 4, 4 + 4 = 8, 8 + 8 = 16, etc.).',
-      'A new tile spawns after every valid slide.',
-      'Reach 2048 to win, and keep playing to push for your personal best!'
-    ],
-    controls: [
-      { key: 'Arrow Keys or WASD', action: 'Slide Grid Tiles' },
-      { key: 'U', action: 'Undo Last Move' }
-    ],
-    tags: ['Puzzle', 'Numbers', 'Math', 'Brain']
+    tags: ['Classic', 'Snake', 'Retro'],
   },
   {
     id: 'highway-racer',
-    title: 'Cyber Highway Racer',
+    title: 'Highway Racer',
     slug: 'highway-racer',
     category: 'racing',
     rating: 4.8,
     plays: 68700,
-    badge: 'HOT',
-    accentColor: '#ef4444',
+    shortDesc: 'Weave through traffic lanes and hit turbo boosts.',
+    accentColor: '#dc2626',
     iconType: 'car',
-    description: 'High-speed arcade traffic dodging in an ultra-futuristic hover-coupe. WEAVE between congested traffic, pick up nitro canisters, collect fuel cores, and rack up distance points at blistering speeds!',
+    thumbnailUrl: racerCover,
+    sourceType: 'builtin',
+    addedAt: '2026-11-18',
+    featured: true,
+    trending: true,
+    popular: true,
+    isNew: true,
+    description:
+      'High-speed arcade lane dodging in a sleek coupe. Weave between oncoming traffic, activate turbo boost for bonus distance points, and collect fuel coins to stay on the road.',
     instructions: [
-      'Steer between lanes using Left and Right Arrow keys or A/D.',
-      'Hold Up Arrow or W for Turbo Nitro boost for bonus speed & points.',
-      'Dodge civilian vehicles — a collision ends your run!',
-      'Collect gold fuel coins to replenish your energy reserves.'
+      'Switch lanes smoothly with Left and Right Arrow keys or A/D.',
+      'Hold Up Arrow or W for turbo boost and faster score gain.',
+      'Avoid colliding with traffic vehicles — one crash ends the run.',
+      'Collect gold coins along the highway to keep your reserves high.',
     ],
     controls: [
-      { key: '← / → or A / D', action: 'Change Traffic Lanes' },
-      { key: '↑ or W', action: 'Engage Nitro Boost' },
-      { key: '↓ or S', action: 'Brake / Decelerate' }
+      { key: '← / → or A / D', action: 'Change Lanes' },
+      { key: '↑ or W', action: 'Turbo Boost' },
+      { key: '↓ or S', action: 'Brake' },
     ],
-    tags: ['Racing', 'Speed', 'Action', 'Traffic']
+    tags: ['Racing', 'Speed', 'Traffic'],
+  },
+  {
+    id: 'block-fall',
+    title: 'Block Fall',
+    slug: 'block-fall',
+    category: 'puzzle',
+    rating: 4.9,
+    plays: 87600,
+    shortDesc: 'Rotate and stack falling blocks to clear full rows.',
+    accentColor: '#4f46e5',
+    iconType: 'blocks',
+    thumbnailUrl: blockFallCover,
+    sourceType: 'builtin',
+    addedAt: '2026-10-04',
+    featured: true,
+    popular: true,
+    description:
+      'The timeless tile-stacking puzzle. Rotate falling geometric blocks in mid-air and complete unbroken horizontal lines to clear rows, increase speed, and build massive multi-line combos.',
+    instructions: [
+      'Use Left and Right arrows to slide the falling block horizontally.',
+      'Press Up Arrow or W to rotate the block clockwise.',
+      'Hold Down Arrow for a soft drop or press Spacebar for an instant hard drop.',
+      'Clear multiple rows at once for bonus points.',
+    ],
+    controls: [
+      { key: '← / →', action: 'Move Left / Right' },
+      { key: '↑ or W', action: 'Rotate Piece' },
+      { key: '↓', action: 'Soft Drop' },
+      { key: 'Spacebar', action: 'Hard Drop' },
+    ],
+    tags: ['Blocks', 'Puzzle', 'Classic'],
+  },
+  {
+    id: 'brick-breaker',
+    title: 'Brick Breaker',
+    slug: 'brick-breaker',
+    category: 'arcade',
+    rating: 4.9,
+    plays: 54300,
+    shortDesc: 'Bounce energy spheres to shatter colorful brick walls.',
+    accentColor: '#db2777',
+    iconType: 'bricks',
+    thumbnailUrl: brickBreakerCover,
+    sourceType: 'builtin',
+    addedAt: '2026-11-28',
+    trending: true,
+    isNew: true,
+    description:
+      'A vibrant tribute to classic paddle-and-ball breakout games. Aim your rebounds precisely off the paddle edges to clear every brick pattern and advance through escalating stages.',
+    instructions: [
+      'Move the paddle left and right using Arrow keys, A/D, or your mouse.',
+      'Keep the ball in play while smashing colored bricks overhead.',
+      'Hit the ball near the paddle edges for sharper angled rebounds.',
+      'Clear all bricks on screen to reach the next stage.',
+    ],
+    controls: [
+      { key: 'Mouse or ← / →', action: 'Move Paddle' },
+      { key: 'Spacebar', action: 'Launch / Pause' },
+    ],
+    tags: ['Breakout', 'Arcade', 'Classic'],
+  },
+  {
+    id: '2048-cyber',
+    title: '2048 Grid',
+    slug: '2048-cyber',
+    category: 'puzzle',
+    rating: 4.8,
+    plays: 93400,
+    shortDesc: 'Slide matching numbered tiles together to reach 2048.',
+    accentColor: '#ea580c',
+    iconType: 'grid',
+    sourceType: 'builtin',
+    addedAt: '2026-09-14',
+    popular: true,
+    description:
+      'Slide numbered tiles across a clean 4×4 board. Whenever two tiles with the same number collide, they merge into double their value. Plan ahead to unlock 2048 and keep pushing your high score.',
+    instructions: [
+      'Use Arrow keys, WASD, or swipe gestures to shift all tiles together.',
+      'Matching numbers merge automatically (2 + 2 = 4, 4 + 4 = 8, and so on).',
+      'A new tile spawns after every valid move.',
+      'Press U anytime if you want to undo your previous move.',
+    ],
+    controls: [
+      { key: 'Arrow Keys or WASD', action: 'Slide Tiles' },
+      { key: 'U', action: 'Undo Move' },
+    ],
+    tags: ['Puzzle', 'Numbers', 'Brain'],
+  },
+  {
+    id: 'cyber-flappy',
+    title: 'Sky Hopper',
+    slug: 'cyber-flappy',
+    category: 'arcade',
+    rating: 4.7,
+    plays: 62500,
+    shortDesc: 'Time your taps to thread through vertical pylons.',
+    accentColor: '#d97706',
+    iconType: 'bird',
+    sourceType: 'builtin',
+    addedAt: '2026-10-22',
+    description:
+      'Guide your flying drone through a narrow corridor of laser pylons. Simple one-button controls make it easy to learn and intensely rewarding to beat your personal best.',
+    instructions: [
+      'Tap Spacebar, Click, or Tap the screen to thrust upward.',
+      'Maintain a steady rhythm to glide safely between gates.',
+      'Each cleared gate adds one point to your run.',
+      'Start a fresh attempt instantly after any collision.',
+    ],
+    controls: [{ key: 'Spacebar or Click', action: 'Jump / Thrust Up' }],
+    tags: ['Arcade', 'One-Button', 'Quick Play'],
   },
   {
     id: 'retro-pong',
@@ -158,47 +283,25 @@ export const GAMES_LIST: Game[] = [
     category: 'sports',
     rating: 4.6,
     plays: 41200,
-    badge: 'RETRO',
-    accentColor: '#14b8a6',
+    shortDesc: 'Challenge the AI or a friend in classic paddle duels.',
+    accentColor: '#0d9488',
     iconType: 'pong',
-    description: 'The pioneering digital sport reimagined with cyber aesthetics. Play against a responsive AI with 3 difficulty modes, or challenge a friend side-by-side on the same keyboard in 2-Player duel mode!',
+    sourceType: 'builtin',
+    addedAt: '2026-09-30',
+    description:
+      'The original digital tabletop duel, refreshed for smooth modern browsers. Play solo against three AI difficulty tiers or grab a friend for local 2-player matches on the same keyboard.',
     instructions: [
-      'Move your paddle vertically to return the ball across the net.',
-      'Angle your hits by hitting the ball with the top or bottom of the paddle.',
-      'First to reach 7 points wins the championship match.',
-      'Switch between Single Player (vs AI) or 2 Player (Local Duel) anytime.'
+      'Move your paddle up and down to return the ball past your opponent.',
+      'Clip the ball near the paddle edge to add speed and angle.',
+      'First player to reach 7 points wins the match.',
+      'Toggle between 1-Player (vs AI) and 2-Player mode before serving.',
     ],
     controls: [
-      { key: 'W / S (Player 1)', action: 'Move Left Paddle Up / Down' },
-      { key: '↑ / ↓ (Player 2 / AI)', action: 'Move Right Paddle Up / Down' },
-      { key: 'Spacebar', action: 'Serve / Pause' }
+      { key: 'W / S (Player 1)', action: 'Left Paddle Up / Down' },
+      { key: '↑ / ↓ (Player 2)', action: 'Right Paddle Up / Down' },
+      { key: 'Spacebar', action: 'Serve / Pause' },
     ],
-    tags: ['Sports', '2 Player', 'Classic', 'Retro']
-  },
-  {
-    id: 'block-fall',
-    title: 'Block Fall (Tetro Drop)',
-    slug: 'block-fall',
-    category: 'puzzle',
-    rating: 4.9,
-    plays: 87600,
-    badge: 'POPULAR',
-    accentColor: '#3b82f6',
-    iconType: 'blocks',
-    description: 'The immortal tile-matching puzzle game. Strategically guide falling geometric tetrominoes, rotate them in mid-air, and complete unbroken horizontal rows to clear lines and boost your score.',
-    instructions: [
-      'Use Left/Right arrows to reposition the falling block.',
-      'Press Up Arrow or W to rotate the tetromino clockwise.',
-      'Press Down Arrow to soft-drop; Spacebar to hard-drop instantly.',
-      'Clear multiple lines simultaneously for Tetris multi-line score combos!'
-    ],
-    controls: [
-      { key: '← / →', action: 'Move Block Left / Right' },
-      { key: '↑ or W', action: 'Rotate Tetromino' },
-      { key: '↓', action: 'Soft Drop' },
-      { key: 'Spacebar', action: 'Hard Drop' }
-    ],
-    tags: ['Tetris', 'Puzzle', 'Retro', 'Classic']
+    tags: ['Sports', '2 Player', 'Retro'],
   },
   {
     id: 'cosmic-asteroids',
@@ -207,89 +310,101 @@ export const GAMES_LIST: Game[] = [
     category: 'action',
     rating: 4.7,
     plays: 49800,
-    badge: 'RETRO',
-    accentColor: '#a855f7',
+    shortDesc: 'Drift through space and split incoming asteroids.',
+    accentColor: '#7c3aed',
     iconType: 'asteroid',
-    description: 'Classic vector-arcade space combat. Rotate your agile spacecraft, fire thrusters to drift through microgravity, and vaporize colossal space asteroids into smaller fragments while avoiding deadly collisions.',
+    sourceType: 'builtin',
+    addedAt: '2026-11-05',
+    description:
+      'Classic vector space combat with smooth inertia physics. Rotate your ship, pulse your thrusters to drift around incoming boulders, and break colossal asteroids into smaller fragments.',
     instructions: [
-      'Rotate your ship using Left and Right arrow keys.',
-      'Press Up Arrow to fire rocket thrusters for forward momentum.',
-      'Press Spacebar to blast asteroids into smaller pieces until destroyed.',
-      'Beware screen-wrapping: flying off one edge brings you back on the opposite side!'
+      'Rotate your spacecraft left and right with Arrow keys.',
+      'Hold Up Arrow or W to engage forward thrusters.',
+      'Press Spacebar to fire cannons and split asteroids.',
+      'Remember that flying off one edge wraps around to the opposite side.',
     ],
     controls: [
-      { key: '← / →', action: 'Rotate Starship' },
-      { key: '↑ or W', action: 'Engage Thruster' },
-      { key: 'Spacebar', action: 'Fire Cannon' }
+      { key: '← / →', action: 'Rotate Ship' },
+      { key: '↑ or W', action: 'Thruster' },
+      { key: 'Spacebar', action: 'Fire Cannon' },
     ],
-    tags: ['Asteroids', 'Arcade', 'Vector', 'Space']
+    tags: ['Space', 'Action', 'Retro'],
   },
   {
     id: 'minesweeper',
-    title: 'Minesweeper Matrix',
+    title: 'Minesweeper',
     slug: 'minesweeper',
     category: 'strategy',
     rating: 4.7,
     plays: 38400,
-    badge: 'CLASSIC',
-    accentColor: '#eab308',
+    shortDesc: 'Uncover safe tiles and flag hidden mines logically.',
+    accentColor: '#ca8a04',
     iconType: 'bomb',
-    description: 'Clean, tactical mine detection puzzle. Reveal safe sectors without detonating hidden cyber-mines. Use numerical indicators to deduce where mines lurk and flag suspicious sectors.',
+    sourceType: 'builtin',
+    addedAt: '2026-11-12',
+    description:
+      'Clean tactical mine-clearing puzzle. Use numbered clues to deduce the exact coordinates of every hidden mine across the grid. Your very first click is always guaranteed safe.',
     instructions: [
-      'Click a square to reveal what lies beneath.',
-      'Numbers indicate how many mines are adjacent to that sector.',
-      'Right-click or toggle Flag Mode to pin security warning flags.',
-      'First click is guaranteed to be 100% safe!'
+      'Click any tile to reveal what lies underneath.',
+      'Numbers show how many mines touch that square diagonally or orthogonally.',
+      'Right-click or enable Flag Mode to mark suspected mine locations.',
+      'Clear every safe tile on the board to win.',
     ],
     controls: [
-      { key: 'Left Click', action: 'Reveal Sector' },
-      { key: 'Right Click or Flag Button', action: 'Place / Remove Flag' }
+      { key: 'Left Click', action: 'Reveal Tile' },
+      { key: 'Right Click / Flag Mode', action: 'Toggle Flag' },
     ],
-    tags: ['Minesweeper', 'Logic', 'Strategy', 'Puzzle']
+    tags: ['Logic', 'Strategy', 'Puzzle'],
   },
   {
     id: 'speed-reflex',
-    title: 'Speed Reflex: Aim Trainer',
+    title: 'Speed Reflex',
     slug: 'speed-reflex',
     category: 'action',
     rating: 4.8,
     plays: 52100,
-    badge: 'NEW',
-    accentColor: '#059669',
+    shortDesc: 'Test your reaction speed in a 30-second target run.',
+    accentColor: '#16a34a',
     iconType: 'target',
-    description: 'Hone your mouse and tap reflexes with high-velocity target acquisition! Pop appearing holographic targets before they shrink away. Maintain a combo streak to climb the leaderboard.',
+    sourceType: 'builtin',
+    addedAt: '2026-12-10',
+    isNew: true,
+    description:
+      'Sharpen mouse accuracy and tap speed with a brisk 30-second target challenge. Hit appearing targets before they shrink away and build uninterrupted streaks for multiplier bonuses.',
     instructions: [
-      'Click or tap on holographic targets as soon as they spawn.',
-      'Hit smaller targets for greater score multipliers.',
-      'Don\'t miss! Missing an active target resets your combo streak.',
-      'Survive the 30-second reflex gauntlet to post your personal accuracy score!'
+      'Click or tap targets as soon as they appear in the arena.',
+      'Smaller targets reward higher point multipliers.',
+      'Missing an active target resets your current combo streak.',
+      'Beat your accuracy and score record within the 30-second clock.',
     ],
     controls: [
-      { key: 'Mouse Click or Touch', action: 'Hit Target' },
-      { key: 'R', action: 'Restart Run' }
+      { key: 'Mouse Click or Tap', action: 'Hit Target' },
+      { key: 'R', action: 'Restart Run' },
     ],
-    tags: ['Aim', 'Reflex', 'Action', 'Fast-Paced']
+    tags: ['Aim', 'Reflex', 'Action'],
   },
   {
     id: 'memory-matrix',
-    title: 'Memory Matrix Cyber',
+    title: 'Memory Matrix',
     slug: 'memory-matrix',
     category: 'puzzle',
     rating: 4.6,
     plays: 34900,
-    badge: 'NEW',
-    accentColor: '#6366f1',
+    shortDesc: 'Repeat escalating tile sequences with sound cues.',
+    accentColor: '#4f46e5',
     iconType: 'brain',
-    description: 'A high-tech cyber audio-visual memory challenge. Watch the flashing sequence of glowing matrix tiles, listen to harmonic tones, and repeat the sequence in exact order as length escalates!',
+    sourceType: 'builtin',
+    addedAt: '2026-12-15',
+    isNew: true,
+    description:
+      'An audio-visual pattern challenge that exercises short-term memory. Watch each sequence of illuminated tiles, listen to the accompanying tones, and repeat the pattern step by step.',
     instructions: [
-      'Watch the sequence of highlighted panels carefully.',
-      'When your turn begins, click the panels in the exact identical sequence.',
-      'Each cleared round adds one additional step to the pattern.',
-      'Train your short-term memory and reach round 15+ to prove cyber mastery.'
+      'Watch closely as the highlighted tiles flash in order.',
+      'Repeat the identical sequence when your turn begins.',
+      'Each cleared round adds one more tile to the pattern.',
+      'Aim for round 15 or beyond to set a new personal record.',
     ],
-    controls: [
-      { key: 'Click or Tap', action: 'Input Tile Sequence' }
-    ],
-    tags: ['Memory', 'Brain', 'Pattern', 'Puzzle']
-  }
+    controls: [{ key: 'Click or Tap', action: 'Select Tile' }],
+    tags: ['Memory', 'Brain', 'Puzzle'],
+  },
 ];

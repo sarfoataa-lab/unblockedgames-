@@ -1,4 +1,4 @@
-export type GameCategory = 
+export type GameCategory =
   | 'all'
   | 'action'
   | 'arcade'
@@ -8,13 +8,74 @@ export type GameCategory =
   | 'sports'
   | 'strategy';
 
+export type NavView =
+  | 'home'
+  | 'apps'
+  | 'games'
+  | 'history'
+  | 'favorites'
+  | 'player';
+
+export type GamesSubTab = 'all' | 'categories' | 'popular' | 'recent' | 'favorites';
+
+export type GameSourceType = 'builtin' | 'iframe' | 'external';
+
+export type SearchEngineId =
+  | 'google'
+  | 'duckduckgo'
+  | 'youtube'
+  | 'wikipedia'
+  | 'kwasi-games';
+
+export interface SearchEngineOption {
+  id: SearchEngineId;
+  name: string;
+  shortName: string;
+  placeholder: string;
+  urlTemplate?: string;
+  accentHex: string;
+}
+
+export type ShortcutCategory =
+  | 'social'
+  | 'media'
+  | 'gaming'
+  | 'knowledge'
+  | 'productivity'
+  | 'custom';
+
+export interface Shortcut {
+  id: string;
+  name: string;
+  url: string;
+  domain: string;
+  category: ShortcutCategory;
+  description?: string;
+  iconKey?: string;
+  color: string;
+  isPreset: boolean;
+  isFavorite?: boolean;
+}
+
+export interface VisitEntry {
+  id: string;
+  name: string;
+  url: string;
+  domain: string;
+  iconKey?: string;
+  color: string;
+  lastVisited: string; // ISO string
+  visitCount: number;
+}
+
 export interface Game {
   id: string;
   title: string;
   slug: string;
-  category: GameCategory;
-  rating: number; // e.g. 4.9
-  plays: number; // formatted count e.g. 42000
+  category: Exclude<GameCategory, 'all'>;
+  rating: number;
+  plays: number;
+  shortDesc: string;
   description: string;
   instructions: string[];
   controls: {
@@ -22,16 +83,41 @@ export interface Game {
     action: string;
   }[];
   tags: string[];
-  badge?: 'HOT' | 'NEW' | 'POPULAR' | 'RETRO' | 'CLASSIC';
-  accentColor: string; // e.g. '#10b981', '#06b6d4', '#8b5cf6', '#f59e0b', '#ec4899'
+  accentColor: string;
   iconType: string;
+  thumbnailUrl?: string;
+  sourceType: GameSourceType;
+  embedUrl?: string;
+  externalUrl?: string;
+  domain?: string;
+  addedAt: string;
+  featured?: boolean;
+  trending?: boolean;
+  popular?: boolean;
+  isNew?: boolean;
 }
 
 export type ModalType = 'about' | 'contact' | 'privacy' | 'terms' | null;
 
+export type ConnectionQuality = 'excellent' | 'good' | 'weak' | 'offline';
+
+export type OptimizationProfile = 'standard' | 'balanced' | 'low-data';
+
+export interface DiagnosticEntry {
+  id: string;
+  timestamp: string;
+  ok: boolean;
+  latencyMs: number | null;
+  quality: ConnectionQuality;
+  note: string;
+}
+
 export interface CategoryInfo {
   id: GameCategory;
   name: string;
+  description: string;
+  accentBg: string;
+  accentText: string;
   iconName: string;
 }
 

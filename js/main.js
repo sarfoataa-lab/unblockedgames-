@@ -9,6 +9,11 @@ import { initSearch } from "./search.js";
 import { initWebsites } from "./websites.js";
 import { initGaming } from "./gaming.js";
 import { initBackground } from "./background.js";
+import { initSettings } from "./settings.js";
+import { initNetwork } from "./network.js";
+import { initConnectionOptimizer } from "./connectionOptimizer.js";
+import { initVpnManager } from "./vpnManager.js";
+import { initSchoolFilterHelper } from "./schoolFilterHelper.js";
 
 /**
  * Dismiss the loading screen cleanly and safely
@@ -39,7 +44,8 @@ export function dismissLoadingScreen() {
  * 3. Search initializes
  * 4. Gaming links initialize
  * 5. Background initializes
- * 6. Loading screen disappears
+ * 6. Settings initializes & applies saved user configuration
+ * 7. Loading screen disappears
  */
 function initializeApp() {
   try {
@@ -71,14 +77,77 @@ function initializeApp() {
   }
 
   try {
-    // 5. Background initializes (never blocking)
-    initBackground();
+    // 5. Settings initializes (applies saved user preferences)
+    initSettings();
   } catch (e) {
-    console.warn('Background animation fallback to CSS galaxy gradient:', e);
+    console.error('Failed to initialize settings:', e);
   }
 
-  // 6. Loading screen disappears
-  setTimeout(dismissLoadingScreen, 60);
+  try {
+    // 6. Network dashboard telemetry initializes
+    initNetwork();
+  } catch (e) {
+    console.error('Failed to initialize network dashboard:', e);
+  }
+
+  try {
+    // 7. Stealth VPN & Best Wi-Fi Range Optimizer Engine initializes
+    initVpnManager();
+  } catch (e) {
+    console.error('Failed to initialize VPN manager:', e);
+  }
+
+  try {
+    // 8. School District Network Filter Resilience & Offline In-Portal Arcade initializes
+    initSchoolFilterHelper();
+  } catch (e) {
+    console.error('Failed to initialize school filter helper:', e);
+  }
+
+  try {
+    // 9. Automatic Connection Optimizer (non-blocking telemetry for status bar)
+    initConnectionOptimizer();
+  } catch (e) {
+    console.error('Failed to initialize connection optimizer:', e);
+  }
+
+  // Dismiss any residual loading screen immediately so UI is always visible
+  dismissLoadingScreen();
+
+  // 10. BACKGROUND INITIALIZES INDEPENDENTLY AFTER UI IS FULLY RENDERED
+  // Runs asynchronously without ever blocking the UI or crashing the main app
+  try {
+    const startBg = () => {
+      try {
+        initBackground();
+      } catch (err) {
+        console.warn('Background animation initialization error (retaining static dark-purple fallback):', err);
+      }
+    };
+
+    if (window.requestIdleCallback) {
+      window.requestIdleCallback(startBg, { timeout: 1000 });
+    } else {
+      setTimeout(startBg, 50);
+    }
+  } catch (e) {
+    console.warn('Deferred background start warning:', e);
+    try {
+      initBackground();
+    } catch (err) {
+      console.warn('Background init failed gracefully:', err);
+    }
+  }
+
+  // Register high-performance static asset caching Service Worker for slow connections & Chromebooks
+  if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch((err) => {
+        // Silently tolerate if SW is unsupported or restricted by sandbox policy
+        console.debug('ServiceWorker registration handled:', err);
+      });
+    });
+  }
 }
 
 // Ensure execution whether DOM is already parsed or loading
@@ -88,5 +157,5 @@ if (document.readyState === 'loading') {
   initializeApp();
 }
 
-// Error fallback: ensure loading screen can NEVER remain visible forever
-setTimeout(dismissLoadingScreen, 1200);
+// Failsafe timeout in case of unexpected script blockage
+setTimeout(dismissLoadingScreen, 10000);

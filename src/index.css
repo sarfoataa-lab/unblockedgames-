@@ -1,125 +1,144 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --font-logo: 'Lobster', cursive;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --surface-canvas: #fbf7f0;
+  --surface-linen: #f3ece1;
+  --surface-card: #fffdf9;
+  --surface-border: #e6ddd0;
+  --surface-border-strong: #d4c7b4;
+  --text-primary: #141210;
+  --text-secondary: #2d2926;
+  --text-muted: #6b6258;
+  --accent-primary: #b84a27;
+  --accent-hover: #9a3b1d;
+  --accent-tint: #f7e8e1;
+}
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+  }
+
   body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background-color: #040713;
-    color: #f1f5f9;
+    font-family: var(--font-body);
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
     overflow-x: hidden;
     line-height: 1.6;
   }
 
-  h1, h2, h3, h4, .font-gaming {
-    font-family: 'Orbitron', 'Chakra Petch', system-ui, sans-serif;
-    letter-spacing: 0.03em;
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .font-gaming {
+    font-family: var(--font-display);
+  }
+
+  .font-logo {
+    font-family: var(--font-logo);
+  }
+
+  h1, h2 {
+    text-wrap: balance;
+  }
+
+  button, a, input, select, textarea {
+    font-family: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
   }
 }
 
-/* Galaxy Keyframe Animations */
-@keyframes nebulaSlow {
-  0%, 100% {
-    transform: translate(0px, 0px) scale(1);
-  }
-  50% {
-    transform: translate(35px, -25px) scale(1.08);
-  }
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-@keyframes nebulaReverse {
-  0%, 100% {
-    transform: translate(0px, 0px) scale(1);
-  }
-  50% {
-    transform: translate(-30px, 30px) scale(1.1);
-  }
+.font-mono {
+  font-family: var(--font-mono);
 }
 
-@keyframes nebulaPulse {
-  0%, 100% {
-    opacity: 0.6;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.95;
-    transform: scale(1.06);
-  }
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
-@keyframes starTwinkle {
-  0%, 100% {
-    opacity: 0.2;
-    transform: scale(0.8);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.25);
-  }
+/* Single-elevation warm ivory card */
+.kw-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  box-shadow: 0 2px 10px rgba(20, 18, 16, 0.035);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.animate-nebula-slow {
-  animation: nebulaSlow 20s ease-in-out infinite;
-}
-
-.animate-nebula-reverse {
-  animation: nebulaReverse 24s ease-in-out infinite;
-}
-
-.animate-nebula-pulse {
-  animation: nebulaPulse 14s ease-in-out infinite;
-}
-
-.animate-star-twinkle {
-  animation: starTwinkle ease-in-out infinite;
-}
-
-/* Polished Galaxy Glass & Glow Utilities */
-.galaxy-glass {
-  background: rgba(11, 17, 34, 0.72);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(99, 102, 241, 0.22);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
-}
-
-.galaxy-glass-hover {
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.galaxy-glass-hover:hover {
-  border-color: rgba(6, 182, 212, 0.45);
-  box-shadow: 0 0 25px rgba(6, 182, 212, 0.2), 0 12px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+.kw-card:hover {
   transform: translateY(-2px);
+  border-color: var(--surface-border-strong);
+  box-shadow: 0 12px 26px rgba(20, 18, 16, 0.08);
 }
 
-.galaxy-glow-cyan {
-  box-shadow: 0 0 20px rgba(6, 182, 212, 0.35);
+/* Keep built-in dark game canvas components readable inside a deep charcoal bezel */
+.game-bezel-surface {
+  background-color: #161412;
+  color: #f5f0e8;
 }
 
-.galaxy-glow-purple {
-  box-shadow: 0 0 20px rgba(168, 85, 247, 0.35);
+.game-bezel-surface .galaxy-glass {
+  background: rgba(34, 30, 26, 0.9);
+  border: 1px solid rgba(230, 221, 208, 0.22);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
-/* Custom subtle cosmic scrollbar */
+/* Warm light scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
 }
 ::-webkit-scrollbar-track {
-  background: #040713;
+  background: #f3ece1;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
-  border-radius: 4px;
+  background: #d4c7b4;
+  border-radius: 9999px;
+  border: 2px solid #f3ece1;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #b8a892;
 }
 
-/* Subtle cosmic grid background */
-.gaming-grid-bg {
-  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-                    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 32px 32px;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
+/* Smart Network Optimizer: reduce animations & lifts on weak or Low-Data Mode connections */
+html[data-kwasi-motion="reduced"] .kw-card,
+html[data-kwasi-motion="reduced"] .kw-card:hover {
+  transform: none !important;
+  transition: none !important;
+}
 
+html[data-kwasi-motion="reduced"] img {
+  transition: none !important;
+}

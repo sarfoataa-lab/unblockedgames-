@@ -1,227 +1,331 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { NavView, Shortcut } from '../types';
+import { KwasiLogo } from './KwasiLogo';
+import { ShortcutIcon } from './ShortcutIcon';
 import {
-  Globe,
-  Home,
+  LayoutGrid,
+  Plus,
+  Menu,
+  X,
+  ArrowRight,
   Gamepad2,
-  Shield,
-  Volume2,
-  VolumeX,
+  Wifi,
+  WifiOff,
 } from 'lucide-react';
-import {
-  YouTubeLogo,
-  TikTokLogo,
-  SnapchatLogo,
-  DiscordLogo,
-  RobloxLogo,
-  GoogleLogo
-} from './BrandLogos';
+import { useNetwork } from '../context/NetworkContext';
 import { sound } from '../utils/audio';
 
-export interface NavSite {
-  id: string;
-  name: string;
-  url: string;
-  icon: React.ReactNode;
-  color: string;
-  badge?: string;
-}
-
 interface NavbarProps {
-  onSelectSite: (url: string, name: string) => void;
-  activeUrl?: string;
-  onGoHome: () => void;
-  onOpenGaming?: () => void;
-  onOpenUnblocker?: () => void;
-  activeSection?: string;
-  soundEnabled: boolean;
-  onToggleSound: () => void;
+  activeView: NavView;
+  onNavigate: (view: NavView) => void;
+  onOpenAddShortcut: () => void;
+  shortcuts: Shortcut[];
+  onLaunchShortcut: (shortcut: Shortcut) => void;
+  favoritesCount: number;
 }
 
-export const NAV_SITES: NavSite[] = [
-  {
-    id: 'youtube',
-    name: 'YouTube',
-    url: 'https://www.youtube.com',
-    icon: <YouTubeLogo className="w-4 h-4" />,
-    color: '#FF0000'
-  },
-  {
-    id: 'tiktok',
-    name: 'TikTok',
-    url: 'https://www.tiktok.com',
-    icon: <TikTokLogo className="w-4 h-4" />,
-    color: '#00F2FE'
-  },
-  {
-    id: 'snapchat',
-    name: 'Snapchat',
-    url: 'https://web.snapchat.com',
-    icon: <SnapchatLogo className="w-4 h-4" />,
-    color: '#FFFC00'
-  },
-  {
-    id: 'discord',
-    name: 'Discord',
-    url: 'https://discord.com',
-    icon: <DiscordLogo className="w-4 h-4" />,
-    color: '#5865F2'
-  },
-  {
-    id: 'roblox',
-    name: 'Roblox',
-    url: 'https://www.roblox.com',
-    icon: <RobloxLogo className="w-4 h-4" fill="#FFFFFF" />,
-    color: '#E2231A'
-  },
-  {
-    id: 'google',
-    name: 'Google',
-    url: 'https://www.google.com',
-    icon: <GoogleLogo className="w-4 h-4" />,
-    color: '#4285F4'
-  }
+const NAV_ITEMS: { id: Exclude<NavView, 'player'>; label: string }[] = [
+  { id: 'home', label: 'Home' },
+  { id: 'apps', label: 'Apps' },
+  { id: 'games', label: 'Games' },
+  { id: 'history', label: 'History' },
+  { id: 'favorites', label: 'Favorites' },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({
-  onSelectSite,
-  activeUrl = '',
-  onGoHome,
-  onOpenGaming,
-  onOpenUnblocker,
-  activeSection,
-  soundEnabled,
-  onToggleSound
+  activeView,
+  onNavigate,
+  onOpenAddShortcut,
+  shortcuts,
+  onLaunchShortcut,
+  favoritesCount,
 }) => {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [launcherOpen, setLauncherOpen] = useState(false);
+  const launcherRef = useRef<HTMLDivElement | null>(null);
+  const { online, quality, openDashboard } = useNetwork();
+
+  const statusDotClass =
+    quality === 'excellent'
+      ? 'bg-emerald-600'
+      : quality === 'good'
+      ? 'bg-[#B84A27]'
+      : quality === 'weak'
+      ? 'bg-amber-600'
+      : 'bg-rose-600';
+
+  const statusLabel =
+    quality === 'excellent'
+      ? 'Excellent'
+      : quality === 'good'
+      ? 'Good'
+      : quality === 'weak'
+      ? 'Weak'
+      : 'Offline';
+
+  useEffect(() => {
+    const onOutside = (e: MouseEvent) => {
+      if (launcherRef.current && !launcherRef.current.contains(e.target as Node)) {
+        setLauncherOpen(false);
+      }
+    };
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLauncherOpen(false);
+        setMobileOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onOutside);
+    document.addEventListener('keydown', onEsc);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('keydown', onEsc);
+    };
+  }, []);
+
+  const launcherItems = [
+    ...shortcuts.filter((s) => s.isFavorite),
+    ...shortcuts.filter((s) => !s.isFavorite),
+  ].slice(0, 9);
+
+  const handleNav = (view: Exclude<NavView, 'player'>) => {
+    sound.playClick();
+    setMobileOpen(false);
+    setLauncherOpen(false);
+    onNavigate(view);
+  };
+
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#050917]/85 backdrop-blur-xl border-b border-indigo-500/20 shadow-[0_4px_30px_rgba(0,0,0,0.5)] transition-all">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-        {/* Brand / Logo */}
+    <header className="sticky top-0 z-40 w-full bg-[#FBF7F0]/92 backdrop-blur-md border-b border-[#E6DDD0]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-6">
+        {/* Zone 1: Custom brush-lettered Kwasi wordmark */}
         <button
           type="button"
-          onClick={onGoHome}
-          className="flex items-center gap-2.5 text-left group focus:outline-hidden shrink-0 transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
-          title="Return to Portal Home"
+          onClick={() => handleNav('home')}
+          aria-label="Kwasi home"
+          className="flex items-center shrink-0 cursor-pointer transition-transform duration-150 hover:scale-[1.02] active:scale-[0.99]"
         >
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 via-indigo-500 to-purple-600 flex items-center justify-center text-slate-950 shadow-[0_0_20px_rgba(6,182,212,0.4)] group-hover:shadow-[0_0_28px_rgba(168,85,247,0.6)] group-hover:scale-105 transition-all duration-300">
-            <Globe className="w-5 h-5 stroke-[2.4] text-white" />
-          </div>
-          <div className="hidden sm:block">
-            <div className="flex items-center gap-1.5">
-              <span className="font-gaming text-base sm:text-lg font-bold tracking-wider text-white group-hover:text-cyan-300 transition-colors drop-shadow-[0_0_10px_rgba(6,182,212,0.3)]">
-                Akwasi Unblocked Games
-              </span>
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold font-gaming bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 shadow-[0_0_8px_rgba(6,182,212,0.2)]">
-                PORTAL
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-400 font-sans -mt-0.5">
-              Fast Web Portal & Popular Websites
-            </p>
-          </div>
+          <KwasiLogo size="md" className="hidden sm:inline-flex" />
+          <KwasiLogo size="sm" className="inline-flex sm:hidden" />
         </button>
 
-        {/* Navigation Menu with Gaming, UNBLOCKER, and Popular Websites */}
-        <nav className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto py-1 px-1.5 bg-[#080d20]/80 backdrop-blur-md rounded-xl border border-indigo-500/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] scrollbar-none max-w-full">
-          {/* Home portal button */}
-          <button
-            type="button"
-            onClick={onGoHome}
-            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-gaming font-semibold transition-all duration-200 shrink-0 hover:scale-105 active:scale-95 ${
-              !activeUrl && activeSection === 'portal'
-                ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 shadow-[0_0_12px_rgba(6,182,212,0.3)]'
-                : 'text-slate-400 hover:text-white hover:bg-white/[0.07] border border-transparent'
-            }`}
-            title="Portal Home & Search"
-          >
-            <Home className="w-3.5 h-3.5 text-cyan-400" />
-            <span className="hidden md:inline">Home</span>
-          </button>
-
-          {/* Dedicated GAMING Section Button */}
-          <button
-            type="button"
-            onClick={() => {
-              sound.playClick();
-              if (onOpenGaming) onOpenGaming();
-            }}
-            className={`group flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-gaming font-bold transition-all duration-200 shrink-0 border hover:scale-105 active:scale-95 ${
-              activeSection === 'gaming'
-                ? 'bg-gradient-to-r from-cyan-500/30 to-blue-600/30 text-cyan-200 border-cyan-400/80 shadow-[0_0_16px_rgba(6,182,212,0.4)]'
-                : 'bg-cyan-500/10 text-cyan-300 hover:text-white hover:bg-cyan-500/20 border-cyan-500/30 hover:border-cyan-400/60 shadow-[0_0_8px_rgba(6,182,212,0.15)]'
-            }`}
-            title="Dedicated Gaming Hub: Poki, Soccer Bros, Football Bros, Wrestle Bros, 2v2.io, OZ Games"
-          >
-            <Gamepad2 className="w-3.5 h-3.5 text-cyan-400 transition-transform duration-200 group-hover:scale-110" />
-            <span>Gaming</span>
-            <span className="hidden lg:inline px-1 py-0.2 text-[9px] font-bold bg-cyan-400/20 text-cyan-300 rounded border border-cyan-400/30">
-              NEW
-            </span>
-          </button>
-
-          {/* Dedicated UNBLOCKER Section Button */}
-          <button
-            type="button"
-            onClick={() => {
-              sound.playClick();
-              if (onOpenUnblocker) onOpenUnblocker();
-            }}
-            className={`group flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-gaming font-bold transition-all duration-200 shrink-0 border hover:scale-105 active:scale-95 ${
-              activeSection === 'unblocker'
-                ? 'bg-gradient-to-r from-emerald-500/30 to-teal-600/30 text-emerald-200 border-emerald-400/80 shadow-[0_0_16px_rgba(16,185,129,0.4)]'
-                : 'bg-emerald-500/10 text-emerald-300 hover:text-white hover:bg-emerald-500/20 border-emerald-500/30 hover:border-emerald-400/60 shadow-[0_0_8px_rgba(16,185,129,0.15)]'
-            }`}
-            title="Proxy Unblocker & Tab Cloaker Suite"
-          >
-            <Shield className="w-3.5 h-3.5 text-emerald-400 transition-transform duration-200 group-hover:scale-110" />
-            <span>UNBLOCKER</span>
-          </button>
-
-          {/* 6 Popular Website Menu Items with Official Brand SVGs */}
-          {NAV_SITES.map((site) => {
-            const isActive = activeUrl.includes(site.id) || (site.id === 'google' && activeUrl.includes('google.com'));
+        {/* Zone 2: Clean single-line text links */}
+        <nav
+          className="hidden md:flex items-center gap-6 lg:gap-8"
+          aria-label="Primary navigation"
+        >
+          {NAV_ITEMS.map((item) => {
+            const isActive =
+              activeView === item.id ||
+              (item.id === 'games' && activeView === 'player');
             return (
               <button
-                key={site.id}
+                key={item.id}
                 type="button"
-                onClick={() => {
-                  sound.playClick();
-                  onSelectSite(site.url, site.name);
-                }}
-                className={`group flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-gaming font-semibold transition-all duration-200 shrink-0 border hover:scale-105 active:scale-95 ${
+                onClick={() => handleNav(item.id)}
+                className={`relative py-2 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   isActive
-                    ? 'bg-indigo-950/80 text-white border-cyan-400/60 shadow-[0_0_16px_rgba(6,182,212,0.35)]'
-                    : 'bg-white/[0.03] text-slate-300 hover:text-white hover:bg-white/[0.08] border-white/5 hover:border-indigo-400/40 hover:shadow-[0_0_12px_rgba(99,102,241,0.25)]'
+                    ? 'text-[#141210]'
+                    : 'text-[#6B6258] hover:text-[#141210]'
                 }`}
-                title={`Access ${site.name}`}
               >
-                <span className="flex items-center justify-center transition-transform duration-200 group-hover:scale-110">
-                  {site.icon}
-                </span>
-                <span className="text-[11px] sm:text-xs tracking-wide">{site.name}</span>
+                <span>{item.label}</span>
+                {item.id === 'favorites' && favoritesCount > 0 && (
+                  <span className="ml-1 text-xs font-medium text-[#8E8479] tabular-nums">
+                    {favoritesCount}
+                  </span>
+                )}
+                <span
+                  aria-hidden="true"
+                  className={`absolute left-0 right-0 -bottom-[1px] h-[2px] rounded-full bg-[#B84A27] transition-opacity duration-150 ${
+                    isActive ? 'opacity-100' : 'opacity-0'
+                  }`}
+                />
               </button>
             );
           })}
         </nav>
 
-        {/* Right action controls */}
-        <div className="flex items-center gap-1.5 shrink-0">
-          {/* Audio toggle */}
+        {/* Zone 3: Network status + Quick App Launcher + Primary Action */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
-            onClick={onToggleSound}
-            className="p-2 rounded-xl bg-[#080d20]/80 backdrop-blur-md text-slate-400 hover:text-white border border-indigo-500/25 hover:border-cyan-400/40 hover:shadow-[0_0_12px_rgba(6,182,212,0.25)] transition-all duration-200 hover:scale-105 active:scale-95"
-            title={soundEnabled ? 'Mute Audio FX' : 'Enable Audio FX'}
+            onClick={() => {
+              sound.playClick();
+              openDashboard();
+            }}
+            aria-label={`Network status: ${statusLabel}. Open network dashboard`}
+            title={`Network: ${statusLabel}`}
+            className="h-10 px-2.5 rounded-xl bg-[#F3ECE1] hover:bg-[#E6DDD0] border border-[#E6DDD0] text-[#141210] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
           >
-            {soundEnabled ? (
-              <Volume2 className="w-4 h-4 text-cyan-400 drop-shadow-[0_0_6px_rgba(6,182,212,0.6)]" />
+            {online ? (
+              <Wifi className="w-3.5 h-3.5 text-[#2D2926]" />
             ) : (
-              <VolumeX className="w-4 h-4 text-slate-500" />
+              <WifiOff className="w-3.5 h-3.5 text-rose-700" />
             )}
+            <span className={`w-2 h-2 rounded-full shrink-0 ${statusDotClass}`} />
+            <span className="hidden lg:inline">{statusLabel}</span>
+          </button>
+
+          <div ref={launcherRef} className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                setLauncherOpen((v) => !v);
+              }}
+              aria-label="Open app launcher"
+              aria-expanded={launcherOpen}
+              className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
+                launcherOpen
+                  ? 'bg-[#F3ECE1] text-[#141210]'
+                  : 'text-[#2D2926] hover:bg-[#F3ECE1]'
+              }`}
+              title="App Launcher"
+            >
+              <LayoutGrid className="w-5 h-5" />
+            </button>
+
+            {launcherOpen && (
+              <div className="absolute right-0 mt-2.5 w-80 bg-[#FFFDF9] border border-[#E6DDD0] rounded-2xl shadow-xl overflow-hidden z-50">
+                <div className="px-4 py-3 border-b border-[#E6DDD0] flex items-center justify-between">
+                  <span className="font-display text-sm font-bold text-[#141210]">
+                    App Launcher
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleNav('apps')}
+                    className="text-xs font-semibold text-[#B84A27] hover:text-[#9A3B1D] inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <span>All apps</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </button>
+                </div>
+
+                <div className="p-3 grid grid-cols-3 gap-1.5">
+                  {launcherItems.map((shortcut) => (
+                    <button
+                      key={shortcut.id}
+                      type="button"
+                      onClick={() => {
+                        setLauncherOpen(false);
+                        onLaunchShortcut(shortcut);
+                      }}
+                      className="p-2.5 rounded-xl hover:bg-[#F3ECE1] transition-colors flex flex-col items-center gap-1.5 text-center cursor-pointer"
+                    >
+                      <ShortcutIcon
+                        iconKey={shortcut.iconKey}
+                        name={shortcut.name}
+                        color={shortcut.color}
+                        size="sm"
+                      />
+                      <span className="text-xs font-medium text-[#2D2926] truncate w-full">
+                        {shortcut.name}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+
+                <div className="px-3 py-2.5 bg-[#F3ECE1]/70 border-t border-[#E6DDD0] flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleNav('games')}
+                    className="flex-1 py-2 px-3 rounded-lg bg-[#FFFDF9] hover:bg-white border border-[#E6DDD0] text-xs font-semibold text-[#141210] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Gamepad2 className="w-3.5 h-3.5 text-[#B84A27]" />
+                    <span>Kwasi Games</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      setLauncherOpen(false);
+                      onOpenAddShortcut();
+                    }}
+                    className="py-2 px-3 rounded-lg bg-[#B84A27] hover:bg-[#9A3B1D] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              onOpenAddShortcut();
+            }}
+            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#B84A27] hover:bg-[#9A3B1D] text-white text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add Shortcut</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileOpen}
+            className="md:hidden w-10 h-10 rounded-xl flex items-center justify-center text-[#141210] hover:bg-[#F3ECE1] transition-colors cursor-pointer"
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
+
+      {/* Mobile Drawer */}
+      {mobileOpen && (
+        <div className="md:hidden border-t border-[#E6DDD0] bg-[#FFFDF9] shadow-lg">
+          <div className="px-4 py-4 space-y-3">
+            <nav className="grid grid-cols-2 gap-2" aria-label="Mobile navigation">
+              {NAV_ITEMS.map((item) => {
+                const isActive =
+                  activeView === item.id ||
+                  (item.id === 'games' && activeView === 'player');
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleNav(item.id)}
+                    className={`min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold text-left transition-colors flex items-center justify-between cursor-pointer ${
+                      isActive
+                        ? 'bg-[#B84A27] text-white'
+                        : 'bg-[#F3ECE1] text-[#2D2926] hover:bg-[#E6DDD0]'
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    {item.id === 'favorites' && favoritesCount > 0 && (
+                      <span
+                        className={`text-xs font-bold tabular-nums ${
+                          isActive ? 'text-[#F7E8E1]' : 'text-[#6B6258]'
+                        }`}
+                      >
+                        {favoritesCount}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                setMobileOpen(false);
+                onOpenAddShortcut();
+              }}
+              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#141210] text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Add Custom Shortcut</span>
+            </button>
+          </div>
+        </div>
+      )}
     </header>
   );
 };
-
-

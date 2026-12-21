@@ -1,410 +1,627 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { Game, GameCategory, ModalType } from './types';
-import { GAMES_LIST } from './data/games';
-import { Navbar } from './components/Navbar';
-import { SearchBar } from './components/SearchBar';
-import { CategoryBar } from './components/CategoryBar';
-import { GameCard } from './components/GameCard';
-import { GamePlayer } from './components/GamePlayer';
-import { WebSection } from './components/WebSection';
-import { Footer } from './components/Footer';
-import { GalaxyBackground } from './components/GalaxyBackground';
-import { sound } from './utils/audio';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Gamepad2,
-  Sparkles,
-  Heart,
-  TrendingUp,
-  Flame,
-  Star,
-  SearchX,
-  Play,
-  Globe
-} from 'lucide-react';
+  Game,
+  GameCategory,
+  GamesSubTab,
+  ModalType,
+  NavView,
+  SearchEngineId,
+  Shortcut,
+  ShortcutCategory,
+  VisitEntry,
+} from './types';
+import { CATEGORIES, GAMES_LIST } from './data/games';
+import {
+  PRESET_SHORTCUTS,
+  SEARCH_ENGINES,
+  SHORTCUT_SWATCHES,
+  parseDirectUrl,
+} from './data/kwasiData';
+import { Navbar } from './components/Navbar';
+import { HomeView } from './components/HomeView';
+import { AppsView } from './components/AppsView';
+import { LibraryView } from './components/LibraryView';
+import { HistoryView } from './components/HistoryView';
+import { FavoritesView } from './components/FavoritesView';
+import { GamePlayer } from './components/GamePlayer';
+import { ShortcutModal } from './components/ShortcutModal';
+import { Footer } from './components/Footer';
+import { NetworkProvider } from './context/NetworkContext';
+import { NetworkBanner } from './components/NetworkBanner';
+import { NetworkDashboard } from './components/NetworkDashboard';
+import { sound } from './utils/audio';
 
-export default function App() {
-  const [currentSection, setCurrentSection] = useState<'portal' | 'games'>('portal');
-  const [selectedGame, setSelectedGame] = useState<Game | null>(null);
-  const [activeSiteUrl, setActiveSiteUrl] = useState<string>('');
-  const [incomingSite, setIncomingSite] = useState<{ url: string; name: string; timestamp: number } | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
+const KEYS = {
+  SHORTCUTS: 'kwasi_shortcuts_v1',
+  REMOVED_PRESETS: 'kwasi_removed_presets_v1',
+  SEARCH_ENGINE: 'kwasi_search_engine_v1',
+  VISIT_HISTORY: 'kwasi_visit_history_v1',
+  FAVORITE_GAMES: 'kwasi_favorite_games_v1',
+  RECENT_GAMES: 'kwasi_recent_games_v1',
+};
+
+function readJson<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJson<T>(key: string, value: T) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore private-mode or quota errors
+  }
+}
+
+function loadInitialShortcuts(): Shortcut[] {
+  const saved = readJson<Shortcut[] | null>(KEYS.SHORTCUTS, null);
+  if (Array.isArray(saved)) return saved;
+  return PRESET_SHORTCUTS;
+}
+
+function loadInitialFavoriteGames(): string[] {
+  const current = readJson<string[] | null>(KEYS.FAVORITE_GAMES, null);
+  if (Array.isArray(current)) return current;
+  const legacy = readJson<string[] | null>('akwasi_games_favorites', null);
+  return Array.isArray(legacy) ? legacy : [];
+}
+
+function loadInitialRecentGames(): string[] {
+  const current = readJson<string[] | null>(KEYS.RECENT_GAMES, null);
+  if (Array.isArray(current)) return current;
+  const legacy = readJson<string[] | null>('akwasi_recently_played_games', null);
+  return Array.isArray(legacy) ? legacy : [];
+}
+
+function findGameFromHash(): Game | null {
+  try {
+    const hash = window.location.hash;
+    const match = hash.match(/game=([^&]+)/);
+    if (!match) return null;
+    const slug = decodeURIComponent(match[1]);
+    return GAMES_LIST.find((g) => g.slug === slug || g.id === slug) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function App() {
+  const [view, setView] = useState<NavView>(() => (findGameFromHash() ? 'player' : 'home'));
+  const [previousView, setPreviousView] = useState<Exclude<NavView, 'player'>>('home');
+  const [gamesSubTab, setGamesSubTab] = useState<GamesSubTab>('all');
+  const [selectedGame, setSelectedGame] = useState<Game | null>(() => findGameFromHash());
   const [selectedCategory, setSelectedCategory] = useState<GameCategory>('all');
-  const [activeTab, setActiveTab] = useState<'all' | 'favorites'>('all');
-  const [sortFilter, setSortFilter] = useState<'featured' | 'popular' | 'rating' | 'new'>('featured');
-  const [favorites, setFavorites] = useState<string[]>([]);
+  const [gameSearchQuery, setGameSearchQuery] = useState('');
+
+  const [shortcuts, setShortcuts] = useState<Shortcut[]>(loadInitialShortcuts);
+  const [removedPresets, setRemovedPresets] = useState<string[]>(() =>
+    readJson<string[]>(KEYS.REMOVED_PRESETS, [])
+  );
+  const [searchEngine, setSearchEngine] = useState<SearchEngineId>(() => {
+    const saved = readJson<SearchEngineId>(KEYS.SEARCH_ENGINE, 'google');
+    return SEARCH_ENGINES.some((e) => e.id === saved) ? saved : 'google';
+  });
+  const [visitHistory, setVisitHistory] = useState<VisitEntry[]>(() =>
+    readJson<VisitEntry[]>(KEYS.VISIT_HISTORY, [])
+  );
+
+  const [favoriteGames, setFavoriteGames] = useState<string[]>(loadInitialFavoriteGames);
+  const [recentlyPlayedIds, setRecentlyPlayedIds] = useState<string[]>(loadInitialRecentGames);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(sound.enabled);
+
   const [activeModal, setActiveModal] = useState<ModalType>(null);
-  const [soundEnabled, setSoundEnabled] = useState(sound.enabled);
+  const [shortcutModalOpen, setShortcutModalOpen] = useState(false);
+  const [editingShortcut, setEditingShortcut] = useState<Shortcut | null>(null);
 
-  // Dismiss initial HTML loading screen as soon as App component renders
   useEffect(() => {
-    if (typeof window !== 'undefined' && typeof (window as unknown as { dismissLoadingScreen?: () => void }).dismissLoadingScreen === 'function') {
-      try {
-        (window as unknown as { dismissLoadingScreen: () => void }).dismissLoadingScreen();
-      } catch (e) {
-        console.warn('Error calling dismissLoadingScreen from App:', e);
-      }
-    }
-  }, []);
+    writeJson(KEYS.SHORTCUTS, shortcuts);
+  }, [shortcuts]);
 
-  // Load favorites from localStorage
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem('akwasi_games_favorites');
-      if (stored) {
-        setFavorites(JSON.parse(stored));
+    writeJson(KEYS.REMOVED_PRESETS, removedPresets);
+  }, [removedPresets]);
+
+  useEffect(() => {
+    writeJson(KEYS.SEARCH_ENGINE, searchEngine);
+  }, [searchEngine]);
+
+  useEffect(() => {
+    writeJson(KEYS.VISIT_HISTORY, visitHistory);
+  }, [visitHistory]);
+
+  useEffect(() => {
+    writeJson(KEYS.FAVORITE_GAMES, favoriteGames);
+  }, [favoriteGames]);
+
+  useEffect(() => {
+    writeJson(KEYS.RECENT_GAMES, recentlyPlayedIds);
+  }, [recentlyPlayedIds]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const matched = findGameFromHash();
+      if (matched) {
+        setSelectedGame(matched);
+        setView('player');
       }
-    } catch (e) {
-      console.warn('Could not access localStorage for favorites:', e);
-    }
-  }, []);
-
-  // Sync favorites to localStorage
-  const handleToggleFavorite = useCallback((gameId: string) => {
-    setFavorites(prev => {
-      let updated: string[];
-      if (prev.includes(gameId)) {
-        updated = prev.filter(id => id !== gameId);
-      } else {
-        updated = [...prev, gameId];
-      }
-      try {
-        localStorage.setItem('akwasi_games_favorites', JSON.stringify(updated));
-      } catch (e) {
-        console.warn('Could not save to localStorage:', e);
-      }
-      return updated;
-    });
-  }, []);
-
-  // Sound toggle
-  const handleToggleSound = () => {
-    const newState = sound.toggleSound();
-    setSoundEnabled(newState);
-  };
-
-  // Quick Random Game picker
-  const handleRandomGame = () => {
-    sound.playClick();
-    setCurrentSection('games');
-    const randomIndex = Math.floor(Math.random() * GAMES_LIST.length);
-    setSelectedGame(GAMES_LIST[randomIndex]);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  // Calculate category counts
-  const gameCounts = useMemo(() => {
-    const counts: Record<GameCategory, number> = {
-      all: GAMES_LIST.length,
-      arcade: 0,
-      action: 0,
-      puzzle: 0,
-      retro: 0,
-      racing: 0,
-      sports: 0,
-      strategy: 0
     };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
-    GAMES_LIST.forEach(g => {
-      if (counts[g.category] !== undefined) {
-        counts[g.category]++;
-      }
+  const gameCounts = useMemo(() => {
+    const counts = {} as Record<GameCategory, number>;
+    CATEGORIES.forEach((c) => {
+      counts[c.id] = 0;
     });
-
+    counts.all = GAMES_LIST.length;
+    GAMES_LIST.forEach((game) => {
+      counts[game.category] = (counts[game.category] ?? 0) + 1;
+    });
     return counts;
   }, []);
 
-  // Filter and sort games
-  const filteredGames = useMemo(() => {
-    return GAMES_LIST.filter(game => {
-      // Favorites filter
-      if (activeTab === 'favorites' && !favorites.includes(game.id)) {
-        return false;
-      }
+  const favoriteShortcuts = useMemo(
+    () => shortcuts.filter((s) => s.isFavorite),
+    [shortcuts]
+  );
 
-      // Category filter
-      if (selectedCategory !== 'all' && game.category !== selectedCategory) {
-        return false;
-      }
+  const favoriteGameObjects = useMemo(
+    () => GAMES_LIST.filter((g) => favoriteGames.includes(g.id)),
+    [favoriteGames]
+  );
 
-      // Search query filter
-      if (searchQuery.trim()) {
-        const query = searchQuery.toLowerCase().trim();
-        const matchTitle = game.title.toLowerCase().includes(query);
-        const matchDesc = game.description.toLowerCase().includes(query);
-        const matchCat = game.category.toLowerCase().includes(query);
-        const matchTags = game.tags.some(t => t.toLowerCase().includes(query));
-        if (!matchTitle && !matchDesc && !matchCat && !matchTags) {
-          return false;
-        }
-      }
+  const recentlyPlayedGames = useMemo(() => {
+    const map = new Map(GAMES_LIST.map((g) => [g.id, g]));
+    return recentlyPlayedIds
+      .map((id) => map.get(id))
+      .filter((g): g is Game => Boolean(g));
+  }, [recentlyPlayedIds]);
 
-      return true;
-    }).sort((a, b) => {
-      if (sortFilter === 'popular') return b.plays - a.plays;
-      if (sortFilter === 'rating') return b.rating - a.rating;
-      if (sortFilter === 'new') return (b.badge === 'NEW' ? 1 : 0) - (a.badge === 'NEW' ? 1 : 0);
-      return 0; // default featured order
-    });
-  }, [activeTab, favorites, selectedCategory, searchQuery, sortFilter]);
-
-  // Featured game for the hero banner
-  const featuredGame = useMemo(() => {
-    return GAMES_LIST.find(g => g.id === 'galaxy-defender') || GAMES_LIST[0];
-  }, []);
-
-  const handleSelectGame = (game: Game) => {
-    setSelectedGame(game);
+  const scrollTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const recordVisit = (item: {
+    name: string;
+    url: string;
+    domain: string;
+    iconKey?: string;
+    color: string;
+  }) => {
+    const now = new Date().toISOString();
+    const normUrl = item.url.replace(/\/$/, '').toLowerCase();
+    setVisitHistory((prev) => {
+      const existing = prev.find(
+        (v) => v.url.replace(/\/$/, '').toLowerCase() === normUrl
+      );
+      if (existing) {
+        const updated: VisitEntry = {
+          ...existing,
+          name: item.name,
+          lastVisited: now,
+          visitCount: existing.visitCount + 1,
+        };
+        return [updated, ...prev.filter((v) => v.id !== existing.id)].slice(0, 30);
+      }
+      const next: VisitEntry = {
+        id: `visit-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        name: item.name,
+        url: item.url,
+        domain: item.domain,
+        iconKey: item.iconKey,
+        color: item.color,
+        lastVisited: now,
+        visitCount: 1,
+      };
+      return [next, ...prev].slice(0, 30);
+    });
+  };
+
+  const openExternalSafely = (url: string) => {
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+  };
+
+  const handleLaunchShortcut = (shortcut: Shortcut) => {
+    sound.playClick();
+    recordVisit({
+      name: shortcut.name,
+      url: shortcut.url,
+      domain: shortcut.domain,
+      iconKey: shortcut.iconKey,
+      color: shortcut.color,
+    });
+    openExternalSafely(shortcut.url);
+  };
+
+  const handleOpenVisit = (entry: VisitEntry) => {
+    sound.playClick();
+    recordVisit({
+      name: entry.name,
+      url: entry.url,
+      domain: entry.domain,
+      iconKey: entry.iconKey,
+      color: entry.color,
+    });
+    openExternalSafely(entry.url);
+  };
+
+  const handleUniversalSearch = (rawQuery: string, engineId: SearchEngineId) => {
+    const trimmed = rawQuery.trim();
+    if (!trimmed) return;
+
+    if (engineId === 'kwasi-games') {
+      setGameSearchQuery(trimmed);
+      setGamesSubTab('all');
+      setSelectedCategory('all');
+      setView('games');
+      scrollTop();
+      return;
+    }
+
+    const direct = parseDirectUrl(trimmed);
+    if (direct) {
+      recordVisit({
+        name: direct.domain,
+        url: direct.url,
+        domain: direct.domain,
+        color: '#2D2926',
+      });
+      openExternalSafely(direct.url);
+      return;
+    }
+
+    const engine = SEARCH_ENGINES.find((e) => e.id === engineId) || SEARCH_ENGINES[0];
+    if (engine.urlTemplate) {
+      const targetUrl = `${engine.urlTemplate}${encodeURIComponent(trimmed)}`;
+      recordVisit({
+        name: `${trimmed} — ${engine.name}`,
+        url: targetUrl,
+        domain: new URL(targetUrl).hostname.replace(/^www\./i, ''),
+        iconKey: engine.id === 'duckduckgo' ? undefined : engine.id,
+        color: engine.accentHex,
+      });
+      openExternalSafely(targetUrl);
+    }
+  };
+
+  const handleSaveShortcut = (data: {
+    id?: string;
+    name: string;
+    url: string;
+    domain: string;
+    category: ShortcutCategory;
+    description?: string;
+    color: string;
+    isFavorite: boolean;
+    iconKey?: string;
+  }) => {
+    if (data.id) {
+      setShortcuts((prev) =>
+        prev.map((sc) =>
+          sc.id === data.id
+            ? {
+                ...sc,
+                name: data.name,
+                url: data.url,
+                domain: data.domain,
+                category: data.category,
+                description: data.description,
+                color: data.color,
+                isFavorite: data.isFavorite,
+                iconKey: data.iconKey ?? sc.iconKey,
+              }
+            : sc
+        )
+      );
+      return;
+    }
+
+    const created: Shortcut = {
+      id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: data.name,
+      url: data.url,
+      domain: data.domain,
+      category: data.category,
+      description: data.description,
+      color: data.color,
+      iconKey: data.iconKey,
+      isPreset: false,
+      isFavorite: data.isFavorite,
+    };
+    setShortcuts((prev) => [created, ...prev]);
+  };
+
+  const handleDeleteShortcut = (id: string) => {
+    const target = shortcuts.find((s) => s.id === id);
+    if (target?.isPreset) {
+      setRemovedPresets((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    }
+    setShortcuts((prev) => prev.filter((s) => s.id !== id));
+  };
+
+  const handleToggleFavoriteShortcut = (id: string) => {
+    setShortcuts((prev) =>
+      prev.map((sc) => (sc.id === id ? { ...sc, isFavorite: !sc.isFavorite } : sc))
+    );
+  };
+
+  const handleRestoreDefaultShortcuts = () => {
+    const existingIds = new Set(shortcuts.map((s) => s.id));
+    const missingPresets = PRESET_SHORTCUTS.filter((p) => !existingIds.has(p.id));
+    setShortcuts((prev) => [...prev, ...missingPresets]);
+    setRemovedPresets([]);
+  };
+
+  const handleSaveHistoryAsShortcut = (entry: VisitEntry) => {
+    const exists = shortcuts.some(
+      (s) => s.url.replace(/\/$/, '').toLowerCase() === entry.url.replace(/\/$/, '').toLowerCase()
+    );
+    if (exists) return;
+    handleSaveShortcut({
+      name: entry.name.split(' — ')[0].slice(0, 32),
+      url: entry.url,
+      domain: entry.domain,
+      category: 'custom',
+      color: entry.color || SHORTCUT_SWATCHES[0].hex,
+      iconKey: entry.iconKey,
+      isFavorite: false,
+    });
+  };
+
+  const handleNavigate = (nextView: NavView) => {
+    if (nextView === 'player') return;
+    setSelectedGame(null);
+    setView(nextView);
+    if (nextView === 'home') {
+      setSelectedCategory('all');
+      setGameSearchQuery('');
+    }
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    scrollTop();
+  };
+
+  const handleOpenGamesTab = (tab: GamesSubTab, category: GameCategory = 'all') => {
+    setGamesSubTab(tab);
+    setSelectedCategory(category);
+    setSelectedGame(null);
+    setView('games');
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    scrollTop();
+  };
+
+  const handlePlayGame = (game: Game) => {
+    if (view !== 'player') {
+      setPreviousView(view);
+    }
+    setSelectedGame(game);
+    setView('player');
+    setRecentlyPlayedIds((prev) => [game.id, ...prev.filter((id) => id !== game.id)].slice(0, 12));
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${window.location.search}#game=${encodeURIComponent(game.slug)}`
+    );
+    scrollTop();
+  };
+
+  const handleBackFromPlayer = () => {
+    setSelectedGame(null);
+    setView(previousView);
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    scrollTop();
+  };
+
+  const handleToggleFavoriteGame = (gameId: string) => {
+    setFavoriteGames((prev) =>
+      prev.includes(gameId) ? prev.filter((id) => id !== gameId) : [...prev, gameId]
+    );
+  };
+
+  const handlePlayRandom = () => {
+    const pool = selectedGame
+      ? GAMES_LIST.filter((g) => g.id !== selectedGame.id)
+      : GAMES_LIST;
+    const pick = pool[Math.floor(Math.random() * pool.length)] || GAMES_LIST[0];
+    if (pick) handlePlayGame(pick);
+  };
+
+  const handleToggleSound = () => {
+    const next = sound.toggleSound();
+    setSoundEnabled(next);
+  };
+
+  const backLabel = useMemo(() => {
+    switch (previousView) {
+      case 'home':
+        return 'Home';
+      case 'apps':
+        return 'Apps';
+      case 'history':
+        return 'History';
+      case 'favorites':
+        return 'Favorites';
+      case 'games':
+      default:
+        return 'Games';
+    }
+  }, [previousView]);
+
+  const totalFavoritesCount = favoriteShortcuts.length + favoriteGameObjects.length;
+
   return (
-    <div className="relative min-h-screen bg-transparent text-slate-100 flex flex-col font-sans selection:bg-cyan-500 selection:text-slate-950">
-      {/* Animated Galaxy Background with stars, nebula clouds, and space lighting */}
-      <GalaxyBackground />
+    <NetworkProvider>
+      <div className="min-h-screen flex flex-col bg-[#FBF7F0] text-[#141210]">
+        <Navbar
+          activeView={view}
+          onNavigate={handleNavigate}
+          onOpenAddShortcut={() => {
+            setEditingShortcut(null);
+            setShortcutModalOpen(true);
+          }}
+          shortcuts={shortcuts}
+          onLaunchShortcut={handleLaunchShortcut}
+          favoritesCount={totalFavoritesCount}
+        />
 
-      {/* Top Navigation */}
-      <Navbar
-        activeUrl={activeSiteUrl}
-        onSelectSite={(url, name) => {
-          setCurrentSection('portal');
-          setSelectedGame(null);
-          setActiveSiteUrl(url);
-          setIncomingSite({ url, name, timestamp: Date.now() });
-        }}
-        onGoHome={() => {
-          sound.playClick();
-          setCurrentSection('portal');
-          setSelectedGame(null);
-          setActiveSiteUrl('');
-          setIncomingSite({ url: '', name: 'Portal Home & Search', timestamp: Date.now() });
-        }}
-        soundEnabled={soundEnabled}
-        onToggleSound={handleToggleSound}
-      />
+        <NetworkBanner />
 
-      {/* Main Content Area */}
-      <main className="flex-1 w-full relative z-10">
-        {currentSection === 'portal' ? (
-          /* Web Portal & Search View */
-          <WebSection
-            incomingSite={incomingSite}
-            activeUrl={activeSiteUrl}
-            onUrlChange={setActiveSiteUrl}
-            onBackToGames={() => {
-              sound.playClick();
-              setCurrentSection('games');
+        <main className="flex-1 w-full">
+        {view === 'home' && (
+          <HomeView
+            games={GAMES_LIST}
+            shortcuts={shortcuts}
+            visitHistory={visitHistory}
+            favorites={favoriteGames}
+            searchEngine={searchEngine}
+            onSelectSearchEngine={setSearchEngine}
+            onUniversalSearch={handleUniversalSearch}
+            onLaunchShortcut={handleLaunchShortcut}
+            onOpenAddShortcut={() => {
+              setEditingShortcut(null);
+              setShortcutModalOpen(true);
             }}
+            onOpenEditShortcut={(sc) => {
+              setEditingShortcut(sc);
+              setShortcutModalOpen(true);
+            }}
+            onOpenVisit={handleOpenVisit}
+            onToggleFavoriteGame={handleToggleFavoriteGame}
+            onPlayGame={handlePlayGame}
+            onNavigate={handleNavigate}
+            onOpenGamesTab={handleOpenGamesTab}
+            onPlayRandom={handlePlayRandom}
+            gameCounts={gameCounts}
           />
-        ) : selectedGame ? (
-          /* Game Page View */
+        )}
+
+        {view === 'apps' && (
+          <AppsView
+            shortcuts={shortcuts}
+            hasRemovedPresets={removedPresets.length > 0}
+            onLaunchShortcut={handleLaunchShortcut}
+            onToggleFavoriteShortcut={handleToggleFavoriteShortcut}
+            onOpenAdd={() => {
+              setEditingShortcut(null);
+              setShortcutModalOpen(true);
+            }}
+            onOpenEdit={(sc) => {
+              setEditingShortcut(sc);
+              setShortcutModalOpen(true);
+            }}
+            onRestoreDefaults={handleRestoreDefaultShortcuts}
+          />
+        )}
+
+        {view === 'games' && (
+          <LibraryView
+            subTab={gamesSubTab}
+            onChangeSubTab={setGamesSubTab}
+            games={GAMES_LIST}
+            favorites={favoriteGames}
+            recentlyPlayedIds={recentlyPlayedIds}
+            selectedCategory={selectedCategory}
+            onSelectCategory={setSelectedCategory}
+            searchQuery={gameSearchQuery}
+            onSearchChange={setGameSearchQuery}
+            onToggleFavorite={handleToggleFavoriteGame}
+            onPlayGame={handlePlayGame}
+            gameCounts={gameCounts}
+          />
+        )}
+
+        {view === 'history' && (
+          <HistoryView
+            visitHistory={visitHistory}
+            shortcuts={shortcuts}
+            recentlyPlayedGames={recentlyPlayedGames}
+            favoriteGameIds={favoriteGames}
+            onOpenVisit={handleOpenVisit}
+            onRemoveVisit={(id) =>
+              setVisitHistory((prev) => prev.filter((v) => v.id !== id))
+            }
+            onClearHistory={() => setVisitHistory([])}
+            onSaveAsShortcut={handleSaveHistoryAsShortcut}
+            onToggleFavoriteGame={handleToggleFavoriteGame}
+            onPlayGame={handlePlayGame}
+            onGoHome={() => handleNavigate('home')}
+          />
+        )}
+
+        {view === 'favorites' && (
+          <FavoritesView
+            favoriteShortcuts={favoriteShortcuts}
+            favoriteGames={favoriteGameObjects}
+            onLaunchShortcut={handleLaunchShortcut}
+            onToggleFavoriteShortcut={handleToggleFavoriteShortcut}
+            onEditShortcut={(sc) => {
+              setEditingShortcut(sc);
+              setShortcutModalOpen(true);
+            }}
+            onToggleFavoriteGame={handleToggleFavoriteGame}
+            onPlayGame={handlePlayGame}
+            onOpenAddShortcut={() => {
+              setEditingShortcut(null);
+              setShortcutModalOpen(true);
+            }}
+            onNavigate={handleNavigate}
+          />
+        )}
+
+        {view === 'player' && selectedGame && (
           <GamePlayer
             game={selectedGame}
-            onBack={() => {
-              sound.playClick();
-              setSelectedGame(null);
-            }}
-            isFavorite={favorites.includes(selectedGame.id)}
-            onToggleFavorite={handleToggleFavorite}
-            onSelectGame={handleSelectGame}
-            favorites={favorites}
+            backLabel={backLabel}
+            onBack={handleBackFromPlayer}
+            isFavorite={favoriteGames.includes(selectedGame.id)}
+            onToggleFavorite={handleToggleFavoriteGame}
+            onSelectGame={handlePlayGame}
+            favorites={favoriteGames}
+            soundEnabled={soundEnabled}
+            onToggleSound={handleToggleSound}
           />
-        ) : (
-          /* Homepage View */
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
-            {/* Hero Section with Galaxy Glass & Space Lighting */}
-            <div className="relative overflow-hidden rounded-3xl galaxy-glass border border-indigo-500/25 p-6 sm:p-10 shadow-[0_16px_50px_rgba(0,0,0,0.6)]">
-              {/* Background ambient cosmic accents */}
-              <div className="absolute top-0 right-0 w-96 h-96 bg-purple-500/15 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20 animate-nebula-slow" />
-              <div className="absolute bottom-0 left-0 w-80 h-80 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none -ml-20 -mb-20 animate-nebula-reverse" />
-
-              <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
-                {/* Left Text */}
-                <div className="text-center lg:text-left max-w-2xl">
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-indigo-950/70 border border-indigo-500/30 text-cyan-300 text-xs font-gaming font-semibold mb-4 shadow-[0_0_12px_rgba(6,182,212,0.25)]">
-                    <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-                    FAST & LIGHTWEIGHT UNBLOCKED GAMING HUB
-                  </div>
-
-                  <h1 className="font-gaming text-3xl sm:text-5xl font-extrabold text-white tracking-wide leading-tight drop-shadow-[0_0_25px_rgba(99,102,241,0.3)]">
-                    Akwasi{' '}
-                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-indigo-300 to-purple-400 drop-shadow-[0_0_20px_rgba(6,182,212,0.4)]">
-                      Unblocked Games
-                    </span>
-                  </h1>
-
-                  <p className="mt-3 text-sm sm:text-base text-slate-200 leading-relaxed max-w-xl font-sans">
-                    Play the best retro, arcade, and puzzle games unblocked directly in your browser. No downloads, no plugins, zero lag.
-                  </p>
-
-                  {/* Feature Pills & Web CTA with subtle hover animations */}
-                  <div className="mt-5 flex flex-wrap justify-center lg:justify-start gap-2.5 text-xs">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        sound.playClick();
-                        setCurrentSection('portal');
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-gaming font-bold flex items-center gap-2 transition-all duration-200 shadow-[0_0_18px_rgba(6,182,212,0.4)] hover:shadow-[0_0_25px_rgba(6,182,212,0.6)] hover:scale-105 active:scale-95"
-                    >
-                      <Globe className="w-3.5 h-3.5 stroke-[2.5]" />
-                      <span>RETURN TO WEB PORTAL</span>
-                    </button>
-                    <span className="px-3 py-2 rounded-xl bg-white/[0.04] backdrop-blur-md border border-indigo-500/20 text-slate-200 hover:border-cyan-400/40 hover:scale-105 transition-all duration-200">
-                      ⚡ 100% Free
-                    </span>
-                    <span className="px-3 py-2 rounded-xl bg-white/[0.04] backdrop-blur-md border border-indigo-500/20 text-slate-200 hover:border-cyan-400/40 hover:scale-105 transition-all duration-200">
-                      🕹️ Native HTML5 Engines
-                    </span>
-                    <span className="px-3 py-2 rounded-xl bg-white/[0.04] backdrop-blur-md border border-indigo-500/20 text-slate-200 hover:border-cyan-400/40 hover:scale-105 transition-all duration-200">
-                      📱 Mobile & PC Ready
-                    </span>
-                  </div>
-                </div>
-
-                {/* Right Featured Game Card */}
-                {featuredGame && (
-                  <div className="w-full sm:w-80 shrink-0 galaxy-glass border border-indigo-500/30 rounded-2xl p-4 shadow-[0_12px_40px_rgba(0,0,0,0.5)] flex flex-col justify-between">
-                    <div className="flex items-center justify-between mb-2.5">
-                      <span className="text-[11px] font-bold font-gaming text-cyan-300 flex items-center gap-1 drop-shadow-[0_0_8px_rgba(6,182,212,0.4)]">
-                        <Flame className="w-3.5 h-3.5 text-orange-400" />
-                        FEATURED GAME
-                      </span>
-                      <span className="text-[10px] bg-indigo-950/80 text-slate-300 border border-indigo-500/30 px-2 py-0.5 rounded font-mono">
-                        {(featuredGame.plays / 1000).toFixed(1)}k plays
-                      </span>
-                    </div>
-
-                    <div className="aspect-[16/10] rounded-xl overflow-hidden mb-3 border border-indigo-500/25">
-                      <GameCard
-                        game={featuredGame}
-                        isFavorite={favorites.includes(featuredGame.id)}
-                        onToggleFavorite={handleToggleFavorite}
-                        onPlay={handleSelectGame}
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Search Bar */}
-            <div className="py-2">
-              <SearchBar
-                value={searchQuery}
-                onChange={setSearchQuery}
-                resultCount={filteredGames.length}
-              />
-            </div>
-
-            {/* Category Navigation Bar */}
-            <div className="space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <CategoryBar
-                  selectedCategory={selectedCategory}
-                  onSelectCategory={(cat) => {
-                    sound.playClick();
-                    setSelectedCategory(cat);
-                  }}
-                  gameCounts={gameCounts}
-                />
-              </div>
-
-              {/* Sorting & Filter bar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800/60">
-                <div className="flex items-center gap-2 text-xs text-slate-400">
-                  <span className="font-gaming font-semibold text-white">
-                    {activeTab === 'favorites' ? 'YOUR FAVORITES' : 'GAME CATALOG'}
-                  </span>
-                  <span>•</span>
-                  <span>Showing {filteredGames.length} games</span>
-                </div>
-
-                <div className="flex items-center gap-1.5 text-xs">
-                  <span className="text-slate-400 hidden sm:inline mr-1 font-gaming">Sort by:</span>
-                  {(['featured', 'popular', 'rating'] as const).map((filter) => {
-                    const isActive = sortFilter === filter;
-                    return (
-                      <button
-                        key={filter}
-                        type="button"
-                        onClick={() => { sound.playClick(); setSortFilter(filter); }}
-                        className={`px-3 py-1 rounded-lg font-gaming text-xs capitalize transition-all duration-200 hover:scale-105 active:scale-95 ${
-                          isActive
-                            ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold shadow-[0_0_12px_rgba(6,182,212,0.4)] border border-cyan-400/50'
-                            : 'bg-white/[0.04] text-slate-300 hover:text-white border border-indigo-500/20 hover:border-cyan-400/40'
-                        }`}
-                      >
-                        {filter}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            {/* Games Grid */}
-            {filteredGames.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-                {filteredGames.map(game => (
-                  <GameCard
-                    key={game.id}
-                    game={game}
-                    isFavorite={favorites.includes(game.id)}
-                    onToggleFavorite={handleToggleFavorite}
-                    onPlay={handleSelectGame}
-                  />
-                ))}
-              </div>
-            ) : (
-              /* Empty State */
-              <div className="py-16 text-center bg-[#0d1220] rounded-2xl border border-slate-800 p-8">
-                {activeTab === 'favorites' ? (
-                  <div className="max-w-md mx-auto space-y-3">
-                    <Heart className="w-12 h-12 text-rose-500/60 mx-auto" />
-                    <h3 className="font-gaming text-lg font-bold text-white">No Favorite Games Yet</h3>
-                    <p className="text-xs text-slate-400">
-                      Click the heart icon on any game card to bookmark your favorites here for instant access!
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('all')}
-                      className="mt-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-gaming font-bold text-xs rounded-xl transition-all"
-                    >
-                      BROWSE ALL GAMES
-                    </button>
-                  </div>
-                ) : (
-                  <div className="max-w-md mx-auto space-y-3">
-                    <SearchX className="w-12 h-12 text-slate-500 mx-auto" />
-                    <h3 className="font-gaming text-lg font-bold text-white">No Games Found</h3>
-                    <p className="text-xs text-slate-400">
-                      We couldn&apos;t find any games matching &quot;{searchQuery}&quot;. Try a different search term or category.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSearchQuery('');
-                        setSelectedCategory('all');
-                      }}
-                      className="mt-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white font-gaming font-bold text-xs rounded-xl transition-all"
-                    >
-                      RESET SEARCH FILTERS
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
         )}
       </main>
 
-      {/* Footer */}
       <Footer
-        onOpenModal={(type) => setActiveModal(type)}
+        onNavigate={handleNavigate}
+        onOpenModal={setActiveModal}
         activeModal={activeModal}
         onCloseModal={() => setActiveModal(null)}
       />
-    </div>
+
+        <ShortcutModal
+          isOpen={shortcutModalOpen}
+          editingShortcut={editingShortcut}
+          onClose={() => {
+            setShortcutModalOpen(false);
+            setEditingShortcut(null);
+          }}
+          onSave={handleSaveShortcut}
+          onDelete={handleDeleteShortcut}
+        />
+
+        <NetworkDashboard />
+      </div>
+    </NetworkProvider>
   );
 }
+
+export default App;

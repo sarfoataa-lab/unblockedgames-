@@ -1,7 +1,7 @@
 import React from 'react';
 import { Game } from '../types';
 import { GameThumbnail } from './GameThumbnail';
-import { Play, Heart, Star, Users } from 'lucide-react';
+import { Heart, Play, Star } from 'lucide-react';
 import { sound } from '../utils/audio';
 
 interface GameCardProps {
@@ -9,44 +9,41 @@ interface GameCardProps {
   isFavorite: boolean;
   onToggleFavorite: (gameId: string) => void;
   onPlay: (game: Game) => void;
+  priority?: boolean;
 }
 
 export const GameCard: React.FC<GameCardProps> = ({
   game,
   isFavorite,
   onToggleFavorite,
-  onPlay
+  onPlay,
+  priority = false,
 }) => {
+  const formattedPlays =
+    game.plays >= 1000
+      ? `${(game.plays / 1000).toFixed(1)}k`
+      : `${game.plays}`;
+
+  const categoryLabel =
+    game.category.charAt(0).toUpperCase() + game.category.slice(1);
+
   return (
-    <div className="group relative galaxy-glass galaxy-glass-hover rounded-2xl border border-indigo-500/20 hover:border-cyan-400/50 hover:shadow-[0_0_24px_rgba(6,182,212,0.22)] shadow-[0_8px_30px_rgba(0,0,0,0.35)] transition-all duration-300 flex flex-col overflow-hidden">
-      {/* Thumbnail Header with Play overlay */}
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-950/80">
+    <article
+      className="group kw-card rounded-2xl overflow-hidden flex flex-col cursor-pointer"
+      onClick={() => {
+        sound.playClick();
+        onPlay(game);
+      }}
+    >
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#EDE5D9]">
         <GameThumbnail
+          thumbnailUrl={game.thumbnailUrl}
           iconType={game.iconType}
           accentColor={game.accentColor}
           title={game.title}
+          priority={priority}
         />
 
-        {/* Badge (HOT, POPULAR, etc.) */}
-        {game.badge && (
-          <div className="absolute top-2.5 left-2.5 z-10">
-            <span
-              className={`px-2 py-0.5 rounded-md text-[10px] font-black font-gaming tracking-wider uppercase border shadow-md ${
-                game.badge === 'HOT'
-                  ? 'bg-rose-500/90 text-white border-rose-400 shadow-[0_0_10px_rgba(244,63,94,0.4)]'
-                  : game.badge === 'POPULAR'
-                  ? 'bg-amber-500/90 text-slate-950 border-amber-300 shadow-[0_0_10px_rgba(245,158,11,0.4)]'
-                  : game.badge === 'NEW'
-                  ? 'bg-emerald-500/90 text-slate-950 border-emerald-300 shadow-[0_0_10px_rgba(16,185,129,0.4)]'
-                  : 'bg-cyan-500/90 text-slate-950 border-cyan-300 shadow-[0_0_10px_rgba(6,182,212,0.4)]'
-              }`}
-            >
-              {game.badge}
-            </span>
-          </div>
-        )}
-
-        {/* Favorite Heart Button */}
         <button
           type="button"
           onClick={(e) => {
@@ -54,85 +51,64 @@ export const GameCard: React.FC<GameCardProps> = ({
             sound.playClick();
             onToggleFavorite(game.id);
           }}
-          className={`absolute top-2.5 right-2.5 z-10 p-2 rounded-xl backdrop-blur-md transition-all duration-200 active:scale-90 border hover:scale-110 ${
+          aria-label={
             isFavorite
-              ? 'bg-rose-500/80 text-white border-rose-400 shadow-[0_0_12px_rgba(244,63,94,0.5)]'
-              : 'bg-slate-950/60 text-slate-300 hover:text-white border-white/10 hover:bg-slate-900/80 hover:border-rose-400/40'
+              ? `Remove ${game.title} from favorites`
+              : `Add ${game.title} to favorites`
+          }
+          className={`absolute top-2.5 right-2.5 w-9 h-9 rounded-full flex items-center justify-center transition-colors duration-150 shadow-sm cursor-pointer ${
+            isFavorite
+              ? 'bg-[#B84A27] text-white hover:bg-[#9A3B1D]'
+              : 'bg-[#FFFDF9]/92 text-[#2D2926] hover:bg-[#FFFDF9] hover:text-[#B84A27] backdrop-blur-xs'
           }`}
-          title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
         >
           <Heart className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`} />
         </button>
-
-        {/* Quick Play Hover Overlay */}
-        <div
-          onClick={() => {
-            sound.playClick();
-            onPlay(game);
-          }}
-          className="absolute inset-0 bg-slate-950/45 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-all duration-200 flex items-center justify-center cursor-pointer z-10"
-        >
-          <button
-            type="button"
-            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white font-bold font-gaming flex items-center gap-2 shadow-[0_0_20px_rgba(6,182,212,0.5)] transform scale-90 group-hover:scale-100 transition-all duration-200 hover:shadow-[0_0_25px_rgba(99,102,241,0.7)]"
-          >
-            <Play className="w-4 h-4 fill-current text-white" />
-            PLAY NOW
-          </button>
-        </div>
       </div>
 
-      {/* Card Body */}
-      <div className="p-4 flex-1 flex flex-col justify-between">
-        <div>
-          {/* Category & Rating */}
-          <div className="flex items-center justify-between gap-2 text-xs mb-1.5">
-            <span className="capitalize font-semibold text-cyan-400 font-gaming tracking-wide">
-              {game.category}
-            </span>
-            <div className="flex items-center gap-1 text-amber-300 font-bold">
-              <Star className="w-3.5 h-3.5 fill-current" />
-              <span>{game.rating}</span>
-            </div>
-          </div>
-
-          {/* Game Title */}
-          <h3
-            onClick={() => {
-              sound.playClick();
-              onPlay(game);
-            }}
-            className="font-gaming text-base font-bold text-slate-100 hover:text-cyan-300 transition-colors cursor-pointer line-clamp-1 mb-1"
-          >
-            {game.title}
-          </h3>
-
-          {/* Brief description */}
-          <p className="text-xs text-slate-300/80 font-sans line-clamp-2 leading-relaxed mb-3">
-            {game.description}
-          </p>
+      <div className="p-4 flex flex-col flex-1">
+        <div className="flex items-center gap-1.5 text-xs font-medium text-[#6B6258] mb-1.5 tabular-nums">
+          <span className="text-[#9A3B1D] font-semibold">{categoryLabel}</span>
+          <span aria-hidden="true">·</span>
+          <span className="inline-flex items-center gap-0.5 text-[#2D2926] font-semibold">
+            <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+            {game.rating.toFixed(1)}
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>{formattedPlays} plays</span>
         </div>
 
-        {/* Footer info & Play Button */}
-        <div className="pt-2 border-t border-indigo-500/20 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1 text-[11px] text-slate-400 font-sans">
-            <Users className="w-3 h-3 text-slate-500" />
-            <span>{(game.plays / 1000).toFixed(1)}k plays</span>
-          </div>
+        <h3 className="font-display text-lg font-bold text-[#141210] leading-snug group-hover:text-[#B84A27] transition-colors line-clamp-1">
+          {game.title}
+        </h3>
+
+        <p className="text-sm text-[#6B6258] leading-relaxed mt-1 line-clamp-2 flex-1">
+          {game.shortDesc}
+        </p>
+
+        <div className="mt-4 pt-3 border-t border-[#E6DDD0]/80 flex items-center justify-between gap-3">
+          <span className="text-xs font-medium text-[#6B6258]">
+            {game.sourceType === 'builtin'
+              ? 'Instant play'
+              : game.sourceType === 'iframe'
+              ? 'Embedded'
+              : 'External link'}
+          </span>
 
           <button
             type="button"
-            onClick={() => {
+            onClick={(e) => {
+              e.stopPropagation();
               sound.playClick();
               onPlay(game);
             }}
-            className="px-3.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 border border-cyan-500/30 hover:border-cyan-400 font-gaming font-bold text-xs flex items-center gap-1.5 transition-all duration-200 hover:scale-105 active:scale-95 shadow-[0_0_10px_rgba(6,182,212,0.15)] hover:shadow-[0_0_15px_rgba(6,182,212,0.4)]"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#B84A27] hover:bg-[#9A3B1D] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0"
           >
-            <Play className="w-3 h-3 fill-current" />
-            Play
+            <Play className="w-3.5 h-3.5 fill-current" />
+            <span>Play</span>
           </button>
         </div>
       </div>
-    </div>
+    </article>
   );
 };
